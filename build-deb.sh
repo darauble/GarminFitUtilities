@@ -18,7 +18,7 @@ trap cleanup EXIT
 
 # Configuration
 PACKAGE_NAME="garmin-fit-utilities"
-PACKAGE_VERSION="1.0.0"
+PACKAGE_VERSION="1.0.2"
 PACKAGE_REVISION="1"
 PACKAGE_ARCHITECTURE="amd64"
 PACKAGE_MAINTAINER="Darau, Blė <darau.ble@gmail.com>"
@@ -83,9 +83,9 @@ if ! pkg-config --exists gtk+-3.0; then
     log_warning "GTK+3 development package not found. GUI might not build properly."
 fi
 
-# Check for mapnik (required for GUI map rendering)
-if ! command -v mapnik-config &> /dev/null; then
-    log_error "mapnik-config not found. Please install libmapnik-dev"
+# Check for libosmscout (required for map rendering)
+if ! PKG_CONFIG_PATH=/usr/local/lib/pkgconfig:$PKG_CONFIG_PATH pkg-config --exists osmscout; then
+    log_error "libosmscout not found. Please install libosmscout, libosmscout-map, and libosmscout-map-cairo"
     exit 1
 fi
 
@@ -175,6 +175,15 @@ log_info "Installing data files..."
 if [ -d "${PROJECT_ROOT}/data" ]; then
     mkdir -p "${DEB_ROOT}/usr/share/garmin-disconnect/data"
     cp -r "${PROJECT_ROOT}/data/"* "${DEB_ROOT}/usr/share/garmin-disconnect/data/"
+
+    # Verify OSMScout stylesheets were copied
+    if [ -f "${DEB_ROOT}/usr/share/garmin-disconnect/data/map-style/osmscout-standard-routes.oss" ]; then
+        log_success "OSMScout stylesheet with routes enabled included"
+    fi
+    if [ -d "${DEB_ROOT}/usr/share/garmin-disconnect/data/map-style/include" ]; then
+        log_success "OSMScout stylesheet modules (include/) included"
+    fi
+
     log_success "Data files installed"
 else
     log_warning "Data directory not found at ${PROJECT_ROOT}/data"
@@ -278,7 +287,7 @@ Version: ${PACKAGE_VERSION}-${PACKAGE_REVISION}
 Architecture: ${PACKAGE_ARCHITECTURE}
 Maintainer: ${PACKAGE_MAINTAINER}
 Installed-Size: ${INSTALLED_SIZE}
-Depends: libc6 (>= 2.34), libgcc-s1 (>= 3.0), libstdc++6 (>= 11), libpugixml1v5, libwxbase3.2-1, libwxgtk3.2-1, libmapnik3.1 | libmapnik (>= 3.0)
+Depends: libc6 (>= 2.34), libgcc-s1 (>= 3.0), libstdc++6 (>= 11), libpugixml1v5, libwxbase3.2-1, libwxgtk3.2-1, libosmscout0, libosmscout-map0, libosmscout-map-cairo0, libcairo2, libcurl4t64 | libcurl4, libzip5, libarchive13t64 | libarchive13
 Recommends: gdal-bin, nautilus | dolphin | nemo | pcmanfm
 Suggests: osmium-tool
 Section: utils
@@ -300,6 +309,7 @@ Description: ${PACKAGE_DESCRIPTION}
   - Product ID editing
   - Activity analysis and visualization
   - Points visited tracking with GPS coordinates
+  - OSMScout offline map rendering
 EOF
 
 # Create postinst script for desktop database update

@@ -13,14 +13,13 @@
 class IFileOperations {
 public:
     virtual ~IFileOperations() = default;
-    
-protected:
+
     /**
      * Opens a directory in the system's default file manager.
-     * 
+     *
      * @param path The directory path to open
      * @param selectFile Optional filename to select within the directory
      *                   (file selection support varies by platform and file manager)
      */
-    void OpenInFileManager(const wxString& path, const wxString& selectFile = "");
+    static void OpenInFileManager(const wxString& path, const wxString& selectFile = "");
 };

@@ -13,7 +13,7 @@ trap cleanup EXIT
 
 # Configuration
 PACKAGE_NAME="garmin-fit-utilities"
-PACKAGE_VERSION="1.0.0"
+PACKAGE_VERSION="1.0.2"
 PACKAGE_ARCHITECTURE="amd64"
 
 # Colors
@@ -63,6 +63,12 @@ cp "${PROJECT_ROOT}/src/gui/icon/garmin-disconnect.png" "${DEB_ROOT}/usr/share/p
 if [ -d "${PROJECT_ROOT}/data" ]; then
     mkdir -p "${DEB_ROOT}/usr/share/garmin-disconnect/data"
     cp -r "${PROJECT_ROOT}/data/"* "${DEB_ROOT}/usr/share/garmin-disconnect/data/"
+
+    # Verify OSMScout stylesheets were copied
+    if [ -f "${DEB_ROOT}/usr/share/garmin-disconnect/data/map-style/osmscout-standard-routes.oss" ] && \
+       [ -d "${DEB_ROOT}/usr/share/garmin-disconnect/data/map-style/include" ]; then
+        echo -e "${GREEN}[SUCCESS]${NC} OSMScout stylesheets with routes enabled included"
+    fi
 fi
 
 # Set permissions
@@ -79,12 +85,13 @@ Version: ${PACKAGE_VERSION}
 Architecture: ${PACKAGE_ARCHITECTURE}
 Maintainer: Claude Code <noreply@anthropic.com>
 Installed-Size: ${INSTALLED_SIZE}
-Depends: libc6, libstdc++6, libpugixml1v5, libwxbase3.2-1, libwxgtk3.2-1
+Depends: libc6, libstdc++6, libpugixml1v5, libwxbase3.2-1, libwxgtk3.2-1, libosmscout0, libosmscout-map0, libosmscout-map-cairo0, libcairo2, libarchive13t64 | libarchive13
 Section: utils
 Priority: optional
 Description: Garmin FIT file utilities suite
  Command-line tools and GUI application for managing Garmin FIT files.
  Includes file editing, analysis, coordinate tracking, and batch operations.
+ OSMScout offline map rendering included.
 EOF
 
 # Build package

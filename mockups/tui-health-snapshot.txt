@@ -1,0 +1,59 @@
+garmin-shell: F3 details of a Health Snapshot (sport 60), proposed layout
+=========================================================================
+Real data: 2025-12-22-15-56-39.fit.7z (121 one-second records). The sparklines are
+averages of equal time slices, eighth-block characters, each scaled to its own min..max
+(like the Shorten screen). Colors: Heart Rate red, HRV magenta, Pulse Ox blue, Stress
+yellow/orange, Respiration cyan; titles bold as now. Rows without data are hidden.
+
+┌ Folder │ Time ───────────────┐┌ Details ─────────────────────────────────────────────────────────────┐
+│ ▾ eksportuoti-workoutai      ││ 2025-12-22 15:56  |  Health Snapshot  |  2:00 measurement            │
+│   ▾ 2025                     ││                                                                      │
+│     ▸ 2025-11 lapkritis      ││ == Heart Rate ==                      == HRV ==                      │
+│     ▸ 2025-12 gruodis        ││   Average:  70 bpm                      RMSSD:  46 ms                │
+│                              ││   Range:    64-82 bpm                   SDRR:   75 ms                │
+│                              ││   ▃▃▄▄▅██▆▄▃▃▂▁▁▁▁▂▂▂▃▃▃▃▅▆▆▅▃▂▂        (spot reading)               │
+│                              ││                                                                      │
+│                              ││ == Pulse Ox ==                        == Stress ==                   │
+│                              ││   Average:  100 %                       Average:  32 (Low)           │
+│                              ││   Range:    95-100 %                    Range:    27-38              │
+│                              ││   ▁▄▆▇██████████████████████████        ███▇▇▅▅▅▅▅▅▄▃▂▁▁▁▁▂▂▃▄▅▅▅▅▄  │
+│                              ││                                                                      │
+│                              ││ == Respiration ==                     == Devices ==                  │
+│                              ││   Average:  16.8 brpm                   Product:  Enduro 3 (4575)    │
+│                              ││   Range:    16-17 brpm                  Serial:   3509228688         │
+│                              ││   ███████████▁▁▆███████▅▁▁▁▁▃███        Battery:  75%                │
+└──────────────────────────────┘└──────────────────────────────────────────────────────────────────────┘
+ 1Help  2Rename  3View  4Edit  5GPX  6Download  9Menu  10Quit
+
+Narrow terminals stack the sections in one column (as now). The sparkline width follows
+the column width (one character = one time slice).
+
+garmin-edit show activities --details (plain text, no sparklines):
+
+==== .../2025-12-22-15-56-39.fit.7z ====
+2025-12-22 15:56  |  Health Snapshot  |  2:00 measurement
+
+== Heart Rate ==
+  Average:   70 bpm
+  Range:     64-82 bpm
+
+== HRV ==
+  RMSSD:     46 ms
+  SDRR:      75 ms
+
+== Pulse Ox ==
+  Average:   100 %
+  Range:     95-100 %
+
+== Stress ==
+  Average:   32 (Low)
+  Range:     27-38
+
+== Respiration ==
+  Average:   16.8 brpm
+  Range:     16-17 brpm
+
+== Devices ==
+  Product:   Enduro 3 (4575)
+  Serial:    3509228688
+  Battery:   75%

@@ -4,7 +4,9 @@
 #pragma once
 #include <string>
 #include <map>
+#include <set>
 #include <stdexcept>
+#include <vector>
 
 namespace darauble {
 
@@ -134,7 +136,7 @@ class CommandArgsParser {
 public:
     void define(char shortName, std::string name, std::string desc) {
         args[name] = CLIArg(shortName, desc);
-        aliases[shortName] = name;
+        if (shortName) { aliases[shortName] = name; }
     }
 
     // void defineAll();   
@@ -142,19 +144,47 @@ public:
     template<class T>
     void define(char shortName, std::string name, std::string desc, T defValue) {
         args[name] = CLIArg(shortName, desc, defValue);
-        aliases[shortName] = name;
+        if (shortName) { aliases[shortName] = name; }
     }
 
-    int parse(int argc, char* argv[]);
+    // Accept non-switch arguments (collected in positionals()) instead of failing.
+    void setAllowPositionals(bool allow) { allowPositionals = allow; }
+
+    // Print the error and the help on a parse failure (legacy behaviour, default on).
+    void setPrintErrors(bool print) { printErrors = print; }
+
+    // Parse argv[start..argc). Supports "--name value", "--name=value", "-n value"
+    // and "--" (everything after it is positional). Returns 0 on success, -1 on error.
+    int parse(int argc, char* argv[], int start = 1);
     void showHelp();
 
     CLIArg operator[](std::string name) {
         return args[name];
     }
 
+    // True if the switch was given on the command line (not just defaulted).
+    bool isSet(const std::string& name) const {
+        return given.find(name) != given.end();
+    }
+
+    const std::vector<std::string>& positionals() const {
+        return positionalArgs;
+    }
+
+    const std::string& error() const {
+        return errorMessage;
+    }
+
 private:
     std::map<std::string, CLIArg> args;
     std::map<char, std::string> aliases;
+    std::set<std::string> given;
+    std::vector<std::string> positionalArgs;
+    std::string errorMessage;
+    bool allowPositionals {false};
+    bool printErrors {true};
+
+    int fail(const std::string& message);
 };
 
 } // namespace darauble

@@ -3,6 +3,7 @@
 #include "binary-scanner.hpp"
 #include <unordered_set>
 #include <map>
+#include <ostream>
 #include <string>
 #include <vector>
 
@@ -15,6 +16,19 @@ struct PrintScannerOptions {
     bool raw;     // Show raw numerical values of the fields (don't convert dates and scaled fields)
     bool degrees; // Show coordinates in degrees (all fields that have units as "semicircles")
 };
+
+// Write one field's value of a data message to the stream, formatted the same way
+// as PrintScanner prints it (scale/offset, date/time, durations, degrees, strings).
+// The stream's width/precision state is honoured and left as the value sets it.
+void writeFieldValue(std::ostream& os, BinaryMapper& mapper, const FitDefinitionMessage& d,
+                     const FitDataMessage& m, const FitFieldDefinition& field,
+                     const PrintScannerOptions& options);
+
+// Same as writeFieldValue(), returned as a string, with full precision for
+// scaled values (PrintScanner's table keeps the stream's default precision).
+std::string formatFieldValue(BinaryMapper& mapper, const FitDefinitionMessage& d,
+                             const FitDataMessage& m, const FitFieldDefinition& field,
+                             const PrintScannerOptions& options);
 
 class PrintScanner : public BinaryScanner {
 protected:

@@ -1,84 +1,38 @@
-#include <iostream>
-#include <fstream>
-#include <iomanip>
-#include <chrono>
-
-#include <fit_date_time.hpp>
-#include <fit_decode.hpp>
-#include <fit_mesg_broadcaster.hpp>
-
-#include "exceptions.hpp"
 #include "rename-files.hpp"
+
+#include "FitNaming.hpp"
+
+#include <iostream>
 
 namespace darauble {
 
-
-void Listener::OnMesg(fit::FileIdMesg& mesg) {
-        fit::DateTime created {mesg.GetTimeCreated()};
-        fileCreated = created.GetTimeT();
-        
-        if (mesg.GetType() != FIT_FILE_ACTIVITY) {
-            throw NotActivityException("File is not of activity type");
-        }
-
-        throw StopParsingException("Date found!");
-    }
-
-FitFileHandler::FitFileHandler() {
-    broadcaster.AddListener((fit::FileIdMesgListener&)listener);
-}
-
 void FitFileHandler::handle(const fs::path& filename) {
-    std::cout << "Fit file: " << filename.string() << std::endl;
+    std::cout << "FIT file: " << filename.string() << std::endl;
 
-    std::ifstream file(filename.string(), std::ios::in | std::ios::binary);
+    const core::RenameResult r = core::RenameFitToDate(filename.string());
 
-    if (!file.is_open()) {
-        std::cerr << "  Failed to open FIT file." << std::endl;
-        return;
+    switch (r.status) {
+        case core::RenameStatus::NoFileId:
+        case core::RenameStatus::NotActivity:
+        case core::RenameStatus::Error:
+            std::cerr << "  " << r.message << std::endl;
+            return;
+        default:
+            break;
     }
 
-    bool parsed {false};
+    std::cout << "  File created at: " << r.created << ", " << core::DateBaseName(r.created)
+              << std::endl;
 
-    if (!decode.CheckIntegrity(file))
-    {
-        std::cerr << "  FIT file integrity failed. Attempting to decode..." << std::endl;
-    }
-
-    try {
-        decode.Read(file, broadcaster);
-    } catch (const StopParsingException& e) {
-        parsed = true;
-    } catch (const NotActivityException& e) {
-        std::cerr << "  File is not an activity, skipping." << std::endl;
-        goto except;
-    } catch (const fit::RuntimeException& e) {
-        std::cerr << "  Exception decoding file: " << e.what() << std::endl;
-        goto except;
-    } catch (const std::exception& e) {
-        std::cerr << "  Exception decoding file: " << e.what() << std::endl;
-        goto except;
-    }
-
-except:
-    if (parsed) {
-        std::tm ts = *std::localtime(&fileCreated);
-
-        std::ostringstream oss;
-        oss << std::put_time(&ts, "%Y-%m-%d-%H-%M-%S");
-
-        std::cout << "  File created at: " << fileCreated << ", " << oss.str() << std::endl;
-        fs::path newName = filename.parent_path() / oss.str();
-        newName += ".fit";
-        
-        if (!fs::exists(newName)) {
-            std::cout <<  "  Renaming to: " << newName.string() << std::endl;
-            fs:rename(filename, newName);
+    if (r.status == core::RenameStatus::Renamed) {
+        std::cout << "  Renaming to: " << r.newPath << std::endl;
+        if (!r.newMetaPath.empty()) {
+            std::cout << "  Renaming sidecar: " << r.oldMetaPath << " -> " << r.newMetaPath
+                      << std::endl;
         }
-
+    } else {
+        std::cout << "  " << r.message << std::endl;
     }
-
-    file.close();
 }
 
 } // namespace darauble

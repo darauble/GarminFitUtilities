@@ -1,8 +1,9 @@
+#include "garmin-version.hpp"
 #include <iostream>
 #include <string>
 #include "rename-files.hpp"
 
-constexpr auto VERSION = "1.0.0";
+constexpr auto VERSION = GARMIN_FIT_UTILITIES_VERSION_STRING;
 
 using namespace darauble;
 
@@ -16,7 +17,7 @@ int main(int argc, char *argv[]) {
 
     try {
         FitFileHandler handler;
-        DirectoryScanner scanner {handler, { ".fit" }};
+        DirectoryScanner scanner {handler, { ".fit", ".fit.7z" }};
         scanner.scan(argv[1]);
     } catch (const std::exception& e) {
         std::cerr << "Error scanning directory/reading the file: " << e.what() << std::endl;

@@ -10,7 +10,7 @@ This is a part of my wish to refresh Modern C++ knowledge, so again: not very we
 
 Utilities also print a lot of output. Simply because that helps me find some bugs and look for additional details if I care. Everything for my own fun.
 
-There are three shell utilities and one GUI application uniting them at the moment.
+There are three shell utilities, one GUI application and one terminal (TUI) application uniting them at the moment.
 
 ## Points Visited
 
@@ -110,13 +110,17 @@ Utility has the hierarchy of action and command. E.g. to view current device ("p
 
 **show** is the action, the **product** is the command. To replace the product use:
 
-`garmin-edit replace product <old product ID> <new product ID> <old file> <new file>`
+`garmin-edit replace product --from <old product ID> --to <new product ID> <old file> <new file>`
 
 Product IDs are numbers, assigned to a particular device. E.g. Garmin Forerunner 945 has the ID of 3113, whereeas Rey watch has the ID of 3498.
 
 Investigate `fit_profile.hpp` in the Garmin FIT SDK, all products are there. When new products are released, so is the new version of the SDK :-)
 
-`garmin-edit show help` should help you a bit ;-)
+To remove a forgotten end (or a beginning) of an activity, see [Shortening an Activity](#shortening-an-activity).
+
+`garmin-edit show help` should help you a bit ;-) Every command has its own help: `garmin-edit <action> <command> help` (or `--help`, `-h`).
+
+All optional or mode-selecting arguments are given as `--switches` (most also have a short `-x` form); only the files are positional. The older positional forms (e.g. `show message offset <file>`, `replace product 3113 3498 ...`) are no longer accepted.
 
 One more command - `timestamp`. It can be used to adjust the time of the activity. Usually it is not a very useful thing, but sometimes I track non-sports related activities with the chronometer (and chronometer can be saved as an activity!). Sometimes I forget to start the chronometer at the right time. This is not a very big problem: Connect allows editing the start of the activity and its length, but that _does not affect the original file_. I just wanted to have possibility to do that. I love the idea of owning my data.
 
@@ -163,7 +167,7 @@ If there are any developer fields (like Stryd fields below), they are displayed 
 +---------------------+----------------+-----------------+---------------------------------+----------------------+---------------------------------+---------------------------------+------------+---------+---------------------------------+---------------------------------+---------------------------------+---------------------------------+---------------------------------+---------------------------------+---------------------------------+---------------------------------+--------------+-----------+----------------+------------------+---------------------------------+------+------+------+------+------+------+----------+---------------+-------------------------+--------------+------------+----------------+-------------------------+
 ```
 
-`garmin-edit show message offset <file>` would display an offset in the file for each field:
+`garmin-edit show message --offset <file>` would display an offset in the file for each field:
 
 ```
 ====  Message #0 (file_id)  ====
@@ -177,9 +181,9 @@ If there are any developer fields (like Stryd fields below), they are displayed 
 ```
 
 
-Filtering particular message(s) can be achieved by passing message name(s) (or the global number(s)). Several message names should be separated by `|`:
+Filtering particular message(s) can be achieved by passing message name(s) (or the global number(s)) with `--messages` (`-m`). Several message names should be separated by `|`:
 
-`garmin-edit show message "file_id|record" <filename>`.
+`garmin-edit show message --messages "file_id|record" <filename>`.
 
 An example output:
 
@@ -205,7 +209,7 @@ BinaryScanner::scan: 13888 data messages
 +---------------------+----------------+-----------------+------------+-------------------+----------------------+-------------------+--------------+-----------+----------------+-----------------------+------+------+------+------+------+
 ```
 
-If "raw" option is given, timestamps would be displayed in original format. I.e. `garmin-edit show message raw <file name>`:
+If `--raw` is given, timestamps would be displayed in original format. I.e. `garmin-edit show message --raw <file name>`:
 
 ```
 BinaryScanner::scan: 13888 data messages
@@ -217,9 +221,9 @@ BinaryScanner::scan: 13888 data messages
 +-----------------+----------------+------------+----------------+-----------+----------+--------+
 ```
 
-Fields of interest can be filtered too. But only for _one_ message. It would be possible to match messages/fields, but at the moment this is not yet possible - maybe in the future. So for now one can filter _one_ message and filter fields for it:
+Fields of interest can be filtered too. But only for _one_ message. It would be possible to match messages/fields, but at the moment this is not yet possible - maybe in the future. So for now one can filter _one_ message and filter fields for it with `--fields` (`-f`):
 
-`garmin-edit show message session "timestamp|start_time" <file name>`
+`garmin-edit show message --messages session --fields "timestamp|start_time" <file name>`
 
 And the result will be the Session message with only those two fields:
 
@@ -236,7 +240,7 @@ BinaryScanner::scan: 8 data messages
 
 Additional option can be used for showing coordinates in degrees, because Garmin uses "semicircles", that are `int32_t` integer representation of the coordinates. One unit equals to approximately 11 mm at the equator - more than sufficient for a casual user.
 
-`garmin-edit show message degrees record "timestamp|position_lat|position_long" <file name>`
+`garmin-edit show message --degrees --messages record --fields "timestamp|position_lat|position_long" <file name>`
 
 Shows:
 
@@ -268,9 +272,7 @@ Shows:
 
 ### Listing Activities
 
-A separate part, currently under development and still in rudimentary state, is a command `garmin-edit show activities <directory|file>`.
-
-It either recursively scans a given directory or just parses one file and provides a (currently very basic) table with found activities:
+`garmin-edit show activities <directory|file>` either recursively scans a given directory or just parses one file and provides a table with found activities (name and sport from the FIT `sport` message):
 
 ```
 Found 78 activities.
@@ -280,18 +282,46 @@ Found 78 activities.
 | 2025-03-01-07-36-02.fit |        Ėjimas |           WALKING |
 | 2025-03-01-21-15-14.fit |     Stopwatch |         STOPWATCH |
 | 2025-03-02-19-15-43.fit |          Jėga | STRENGTH_TRAINING |
-| 2025-03-03-06-43-56.fit |       Bėgimas |           RUNNING |
-| 2025-03-03-12-16-32.fit |          Joga |              YOGA |
-| 2025-03-03-15-22-37.fit |        Ėjimas |           WALKING |
-| 2025-03-03-19-02-06.fit |     Stopwatch |         STOPWATCH |
-| 2025-03-04-06-34-20.fit |       Bėgimas |           RUNNING |
 ...
-| 2025-03-31-15-41-24.fit |        Ėjimas |           WALKING |
-| 2025-03-31-18-07-20.fit |     Stopwatch |         STOPWATCH |
 +-------------------------+---------------+-------------------+
 ```
 
-With time I'll include more details here, similar to the `Activities > All Activities` in the Garmin Connect.
+`--meta` (`-m`) shows the same list as [Garmin Disconnect](#garmin-disconnect) and [Garmin Shell](#garmin-shell-tui), read from their `.meta` sidecar files. If a `.meta` file is missing or outdated (the FIT file changed), the values are computed from the FIT file in the same way. `show activities` never writes `.meta` files.
+
+```
+$ garmin-edit show activities --meta 2026-10
++-------------------------+------------------+------------------------+-------------------+----------+----------------+----------------------+--------+-----------------+
+|               File Name |             Date |                   Name |             Sport | Duration |           Work |               Result | Avg HR |          Device |
++-------------------------+------------------+------------------------+-------------------+----------+----------------+----------------------+--------+-----------------+
+| 2026-10-01-04-52-44.fit | 2026-10-01 04:52 |            Lengvabėgis |           Running |    59:39 |       10,01 km |  9,43 km/h, 6:21 /km |    139 | Enduro 3 (4575) |
+| 2026-10-01-06-55-57.fit | 2026-10-01 06:55 | Kamšos laiptai, 160 vm |           Rucking |    34:19 |        2,56 km | 4,47 km/h, 13:24 /km |    119 | Enduro 3 (4575) |
+| 2026-10-01-11-35-55.fit | 2026-10-01 11:35 |                   Jėga | Strength Training |    24:00 |        20 sets |                   -- |    123 | Enduro 3 (4575) |
+...
+```
+
+`--fields` (`-f`) selects the columns: fields of the `session` message, by name or number, separated by `|`. Values come from the first session of each file; `-` means the field is absent or invalid. `--list-fields` lists the available names.
+
+```
+$ garmin-edit show activities --fields "start_time|total_distance|avg_heart_rate|total_timer_time" 2026-10
++-------------------------+---------------------+----------------+----------------+------------------+
+|               File Name |          start_time | total_distance | avg_heart_rate | total_timer_time |
++-------------------------+---------------------+----------------+----------------+------------------+
+| 2026-10-01-04-52-44.fit | 2026-10-01 04:52:44 |       10010.18 |            139 |         59:39.94 |
+| 2026-10-01-06-55-57.fit | 2026-10-01 06:55:57 |        2560.01 |            119 |         34:19.65 |
+...
+```
+
+Combined with `--meta`, the fields the `.meta` file holds are read from it in their formatted form (`total_distance` → `distance`, `avg_heart_rate` → `heart_rate`, `sport` → `sport_name`, `timestamp` → `date`, ...), `.meta` keys like `name`, `met` or `product_name` can be used directly, and the rest is read from the FIT file:
+
+```
+$ garmin-edit show activities --meta --fields "name|total_distance|total_calories|met" 2026-10
++-------------------------+------------------------+----------------+----------------+------+
+|               File Name |                   name | total_distance | total_calories |  met |
++-------------------------+------------------------+----------------+----------------+------+
+| 2026-10-01-04-52-44.fit |            Lengvabėgis |       10,01 km |            670 | 10,0 |
+| 2026-10-01-06-55-57.fit | Kamšos laiptai, 160 vm |        2,56 km |            250 |  3,7 |
+...
+```
 
 ### Replacing Coordinates from GPX
 
@@ -299,22 +329,82 @@ If one want's to collect various events badges (e.g. Olathe Marathon), there are
 1. Run in place.
 2. Run anywhere the required distance and replace coordinates with the event's course.
 
-`garmin-edit replace gpx [session|advanced] <fit file> <gpx file> <new fit file>`
+`garmin-edit replace gpx [--session | --advanced] [--move LAT LON] <fit file> <gpx file> <new fit file>`
 
-And that's it. Nothing else will be replaced, not even the elevation data (however, I might add this feature later).
+And that's it. Nothing else will be replaced, not even the elevation data (however, I might add this feature later). The start and end positions and the bounding boxes of the session and the laps are recalculated from the new record positions, so they match the new track.
 
-`session` argument gives a possibility to update _only_ the session record, i.e. the "place" of the FIT file, but leave the original track. This _sometimes_ works on some events - apparently, depends on how Garmin checks the attendance.
+`--session` switch gives a possibility to update _only_ the session record, i.e. the "place" of the FIT file, but leave the original track. This _sometimes_ works on some events - apparently, depends on how Garmin checks the attendance.
 
 By default, coordinate points from GPX track are overwritten in the FIT file by approximate fitting, i.e. if a record in the FIT file has a shorter distance, than the next GPX point, the current GPX point is used.
 
-`advanced` argument makes it more realistic - it extrapolates intermediate points when GPX track has less points than the FIT file (but the same or greater distance). It calculates the bearing, the distance between the points and extrapolates them. If there are more points in the GPX file, extrapolation is used to get the corresponding distance. So this is more accurate and would reflect the time/distance relation when reviewing the activity in Connect or anywhere else.
+`--advanced` switch makes it more realistic - every record gets its own point on the GPX track at exactly its distance (interpolated along the great circle between the GPX points). So this is more accurate and would reflect the time/distance relation when reviewing the activity in Connect or anywhere else. The GUI and `garmin-shell` editors have it on by default.
+
+If the records have no distance (e.g. some indoor activities), the GPX track is spread along the records by time.
+
+#### Moving a track
+
+`--move LAT LON` moves the track so that it starts at the given point (decimal degrees; south and west are negative, or `33.92S 18.42E`; also `--move=LAT,LON`):
+
+```bash
+# The GPX course, moved to start in Vilnius:
+garmin-edit replace gpx --advanced --move 54.6872 25.2797 run.fit course.gpx moved.fit
+# Without a GPX file: move the activity's own track to Cape Town:
+garmin-edit replace gpx --move -33.9249 18.4241 run.fit moved.fit
+```
+
+The track is not shifted by adding the latitude/longitude difference: that would stretch it east-west by cos(old latitude)/cos(new latitude) (about 2.7 times from the North Cape to the equator). Instead the whole track is rotated over the globe, so that its start lands on the point and north stays north there. Distances and angles are kept exactly, so the track has the same shape, size and orientation wherever it is moved.
+
+**GUI**: the Editor tab has a "Replace Track (GPX) / Move Track" section: the current track and the new one are drawn side by side (with a scale bar), with checkboxes for *Advanced*, *Session only* and *Move the start to*, and *Save As...*.
+**garmin-shell**: F4 > Replace Track (GPX) / Move Track (the tracks are drawn with Braille characters).
+
+### Shortening an Activity
+
+Sometimes the timer is not stopped: the workout ends, but the recording goes on while driving home. `garmin-edit replace shorter` cuts the beginning and/or the end of such an activity:
+
+`garmin-edit replace shorter [--start <time>] [--end <time>] <fit file> <new fit file>`
+
+At least one of `--start` and `--end` is required. A time is counted from the beginning of the activity and is written as `[H:]MM:SS` or as plain seconds, e.g. `--end 33:58`. The values are rounded to whole seconds.
+
+What is done:
+- `record` messages and the other repeating messages (`hrv`, `gps_metadata`, time-stamped sensor messages and so on) outside the range are dropped. Messages without a timestamp are removed by their position in the file.
+- The session and the laps are recalculated from the remaining records: start, elapsed and timer time, distance, start/end position and bounding box, average/maximum speed, heart rate and altitude. Laps outside the range are removed (with their `time_in_zone`), the first and the last lap are trimmed, the lap indexes are renumbered. The last lap becomes a `session_end` lap.
+- If the start is cut, the distance of the records is rebased to start from zero.
+- The timer stop event and the last `device_info` block are moved to the new end. The messages written after the timer stop (the "pause tail") are dropped.
+- Everything else is copied byte for byte, so unknown messages and developer fields survive. The header and the CRC are rewritten.
+
+What is *not* recomputed, because the Garmin algorithms are unknown: calories, steps (`total_cycles`), ascent/descent, time in zones, cadence and power averages, training load and effect. They stay as they were in the original file.
+
+Limitations: activities with several sessions (multisport) and files with compressed timestamp headers are rejected. Garmin Connect usually refuses an activity with the same start time as an existing one, so delete the original there before uploading the shortened one.
+
+The same function is available as the "Shorten Activity" section of the GUI's Editor tab (a speed graph with draggable markers, a track preview and a before/after summary) and as F4 > Shorten Activity in `garmin-shell` (a block-character speed graph).
+
+### Compressed Files (`.fit.7z`)
+
+Activity files compress well (to roughly 15-40 % of their size). A compressed file is a 7-Zip archive
+`x.fit.7z` that holds `x.fit`; it can be opened with any 7-Zip tool.
+
+`garmin-edit replace compress <fit file> [<fit file>...]`
+
+compresses each file in place with the highest compression: `x.fit` becomes `x.fit.7z`. The archive is
+checked by extracting it before `x.fit` is removed, an existing `x.fit.7z` is never overwritten, and the
+modification time is kept.
+
+Every tool reads `x.fit.7z` like `x.fit`: all `garmin-edit` commands, `garmin-rename-files` (the date name
+keeps `.fit.7z`), `garmin-points-visited`, the GUI and `garmin-shell`. An output file name that ends with
+`.fit.7z` is written compressed (e.g. `garmin-edit replace sport --sport running a.fit.7z b.fit.7z`).
+The `.meta` sidecar of `x.fit.7z` is `x.meta`, the same as for `x.fit`, so compressing does not lose the
+activity name or flags.
+
+In the GUI and in `garmin-shell` a compressed activity is marked with 📚︎ between the sport icon and the
+date. Both have *Compress* in the activity's context menu (right click; Shift-F10 in `garmin-shell`) and
+*Tools > Compress...*, which compresses all FIT files in the selected folder and its subfolders.
 
 ### NOTES on Undocumented Messages
 
 There are quite many undocumented messages, that are not described in the FIT Profile. Strangely, message #104 is also not present, but it shows battery percentage decline during the workout in the field #2. Field #0 is the battery voltage (I think):
 
 ```
-$ garmin-edit show message 104 2025-03-16-20-45-15-3498.fit
+$ garmin-edit show message --messages 104 2025-03-16-20-45-15-3498.fit
 Garmin FIT file editor/analyzer version 1.0.4
 BinaryScanner::scan: 4285 data messages
 ====  Message #104  ====
@@ -334,7 +424,7 @@ BinaryScanner::scan: 4285 data messages
 Message #147 shows all paired sensors (even irrelevant to the activity, like Yoga in this case):
 
 ```
-$ garmin-edit show message 147 2025-03-16-20-45-15-3498.fit
+$ garmin-edit show message --messages 147 2025-03-16-20-45-15-3498.fit
 Garmin FIT file editor/analyzer version 1.0.4
 BinaryScanner::scan: 4285 data messages
 ====  Message #147  ====
@@ -354,7 +444,9 @@ BinaryScanner::scan: 4285 data messages
 
 To replace names or some particular fields it is possible now to set uint16_t, uint32_t and string values by providing offset of a particular field:
 
-`garmin-edit set raw s 1803 "Long walk" <file name>`
+`garmin-edit set raw --type s --offset 1803 --value "Long walk" <file name> <new file name>`
+
+The offset can be found with `garmin-edit show message --offset`. Supported types: `u8`, `u16`, `u32` and `s` (string).
 
 `sport` and `session` messages have names, that can be modified!
 
@@ -373,6 +465,8 @@ Garmin Disconnect may replace some functionality of the Garmin Connect (hence th
 - **Edit activity names** with F2 key - names are preserved in cache
 - Drag & drop support for file operations - out of the application only
 - Context menu integration with file managers
+- Compressed activity files (`.fit.7z`, marked 📚︎): *Compress* in the context menu, *Tools > Compress...*
+  for a whole folder (see [Compressed Files](#compressed-files-fit7z))
 
 **Map Visualization:**
 - OpenStreetMap-based track rendering with Mapnik
@@ -384,6 +478,7 @@ Garmin Disconnect may replace some functionality of the Garmin Connect (hence th
 **Product/Device Editing:**
 - Change device product ID in FIT files
 - Maintains file integrity with automatic CRC recalculation
+- Shorten an activity (cut the forgotten end or the beginning) with a speed graph and a GPS track preview
 
 **Configuration:**
 - Settings stored in `~/.config/garmin-disconnect` (Linux) or registry (Windows)
@@ -391,6 +486,70 @@ Garmin Disconnect may replace some functionality of the Garmin Connect (hence th
 - Standard system locations: `/usr/share/garmin-disconnect/data` (Linux), `%PROGRAMDATA%\garmin-disconnect\data` (Windows)
 
 More functions will be added little by little.
+
+## Garmin Shell (TUI)
+
+`garmin-shell`
+
+Not everything needs a window. `garmin-shell` is a textual, ncurses-based front-end for the same local FIT-file management as Garmin Disconnect - the old-times feel of Midnight Commander or `ncdu`, usable over SSH, in a plain console, or in any terminal window. It shares the very same infrastructure as the GUI: the `.meta` cache files, the `sports-metadata.json` metadata, and the settings file (`~/.garmin-disconnect`), so both applications see the same data, the same activity names, and the same remembered folders.
+
+It adapts dynamically to the terminal window size (resize it and it re-lays out) and supports the mouse when the terminal provides it.
+
+**Layout:**
+- **Left pane:** a folder/time tree browser with a hierarchy selector on top. The selector toggles between a *Folder* view (directory tree) and a *Time* view (Year → Month → Day → Hour). Jump between the parts with `TAB`, move with the arrows, and `ENTER`/arrows to pick a node - it filters the file list on the right.
+- **Right pane:** the activity list, with fewer columns than the GUI - Date, Name and Sport. Arrows select, `PgUp`/`PgDown` jump further.
+
+**Keys** (an MC-style hint bar sits at the bottom):
+
+| Key | Action |
+| --- | ------ |
+| F1  | Help |
+| F2  | Rename (the *logical* name in the metadata, not the file) |
+| F3  | View activity details (or double-click) |
+| F4  | Edit - Product editor, Sport editor or Shorten Activity, the editors from the GUI's Editor tab |
+| F5  | Export to GPX |
+| F9  | Menu |
+| F10 | Quit |
+
+`F3` turns the right pane into a details view with four textual subpanels - Activity, Training Details, Other Metrics and Devices - the same four as in the GUI (no graphs, obviously, and no map). `ESC` returns to the list.
+
+`F4` offers the editors, exactly like the GUI: the **Product** editor (change the device product ID, save to a chosen file, CRC recalculated) and the **Sport** editor (change sport/subsport in place) and **Shorten Activity**: a full-screen editor with a speed graph drawn in block characters, where the removed part is dimmed and the new start and end are marked with dotted lines (Tab selects the start or the end, the arrows move it by a second, PgUp/PgDn by ten, Enter types an exact time, `s` saves). GPX export and the editors' save dialogs remember their last-used directories independently, just like the GUI.
+
+The `F9` menu mirrors the GUI's menu. Its *Settings* dialog keeps the HR zones and the calendar week-start, but - naturally - has no map settings, because there is no map in the shell.
+
+Start it against a directory, or with no argument to reopen the last-used one:
+
+```
+garmin-shell ~/SPORTAS/eksportuoti-workoutai/2024
+garmin-shell            # opens the last-used directory, or the current one
+```
+
+On exit it remembers the directory you were browsing.
+
+*Note:* under the hood, the shared `.meta` cache, settings and data-directory logic were reworked into a small wx-free "core" library (`src/core`) so the TUI does not need wxWidgets. The GUI now uses that same core, which means the two front-ends can never drift apart on the file formats. There is no calendar view in the shell, and there won't be a map.
+
+## Download from Garmin Connect
+
+Garmin opened a [Personal API](https://developer.garmin.com/gc-developer-program/personal/) for personal use. Both Garmin Disconnect and Garmin Shell use it to download your activity FIT files, one month at a time, straight into a folder.
+
+**Setup:** create a Personal API key in Garmin Connect Web (*Account Settings → Personal API Key*) and paste it into *Tools → Settings… → Garmin Connect* (GUI) or *F9 → Tools: Settings → Personal API Key* (shell). It is kept in the shared settings file `~/.garmin-disconnect`, which is then made readable by its owner only. Keys expire (30 days to a year, as chosen in Connect); just enter a new one.
+
+**Download:** the 🗘 button next to the ◀ ▶ buttons, *File → Download from Garmin Connect…* or `F6` (both GUI and shell). Choose:
+
+* **Folder** - the folder selected in the tree (or the opened one). Files go directly into it, not into its subfolders.
+* **Month** - at most one month per download; the current month by default.
+* **Only newer** - downloads only activities newer than the newest FIT file in the folder (by the creation time stored in the FIT file).
+* **Full month** - downloads the whole month, but never overwrites anything. A download with the same FIT creation time, size and checksum as a local file is "already present" and skipped. Same creation time but different content (e.g. you edited the local file) is a *conflict*: you choose to keep the local file, replace it with the downloaded one, or keep both - the download is then saved with a `-01`, `-02`, ... suffix, e.g. `2026-11-04-06-11-24-01.fit`.
+
+New files are named by the FIT creation time, exactly like `garmin-rename-files` does (`YYYY-MM-DD-HH-MM-SS.fit`), and get a `.meta` file with the activity name **from Garmin Connect** (so names you gave the activities in Connect come along). Note that the FIT creation time can differ from the start time Connect shows (e.g. when the watch was started long before the activity); the file name follows the FIT file. Existing `.fit` and `.meta` files are never modified, except when you explicitly choose "replace" in a conflict (the `.meta` then gets the Connect name and keeps your flags).
+
+Everything is downloaded and prepared in a temporary directory first and moved into the folder only at the very end, so cancelling leaves the folder untouched. Manual activities (no file) and non-FIT uploads are skipped and listed in the report, together with any errors (an expired key, Garmin's rate limits, network problems).
+
+The shell can also download without the UI, for scripts (conflicts are always "keep existing"):
+
+```
+garmin-shell --download <folder> <YYYY-MM> [--full]
+```
 
 # Building
 
@@ -401,14 +560,17 @@ I'm not going to release the binaries, so compile at your own leisure.
 **Required:**
 1. **[FIT SDK](https://developer.garmin.com/fit/download/)** - download it and place at the same directory level as this project
 2. **Pugixml** - `libpugixml-dev` on Linux
-3. **wxWidgets** - `libwxgtk3.2-dev` on Linux (version 3.2+)
-4. **Mapnik** - `libmapnik-dev` on Linux (for map rendering in GUI)
+3. **wxWidgets** - `libwxgtk3.2-dev` on Linux (version 3.2+, for the GUI)
+4. **Mapnik** - `libmapnik-dev` on Linux (for map rendering in the GUI)
+5. **ncursesw** - `libncurses-dev` on Linux (wide-character ncurses, for the `garmin-shell` TUI)
+6. **libcurl** and **libzip** - `libcurl4-openssl-dev libzip-dev` on Linux (Garmin Connect download in the GUI and the TUI)
+7. **libarchive** - `libarchive-dev` on Linux (compressed `.fit.7z` files; required by every tool)
 
 **Recommended:**
-5. **GDAL** - `gdal-bin` on Linux (provides `ogr2ogr` for PBF to Spatialite conversion)
+8. **GDAL** - `gdal-bin` on Linux (provides `ogr2ogr` for PBF to Spatialite conversion)
 
 **Suggested:**
-6. **Osmium** - `osmium-tool` on Linux (for OSM data processing)
+9. **Osmium** - `osmium-tool` on Linux (for OSM data processing)
 
 The directory structure should be as follows (but adjust for the SDK version):
 
@@ -420,7 +582,12 @@ The directory structure should be as follows (but adjust for the SDK version):
 
 If you have different SDK version, edit the top `CMakeLists.txt` file in the `GarminFitUtilities`.
 
-If you don't require all three (currently) utilities, there are options in the top `CMakeLists.txt` file to turn their compilation off.
+If you don't require all the utilities (the three shell tools, the GUI and the TUI), there are options in the top `CMakeLists.txt` file to turn their compilation off (e.g. `OPT_BUILD_GUI`, `OPT_BUILD_SHELL`, `OPT_BUILD_EDITOR`, ...). For instance, to build just the terminal front-end without the heavy GUI dependencies (wxWidgets, Mapnik, OSMScout):
+
+```
+cmake -B build -DOPT_BUILD_GUI=OFF -DOPT_BUILD_SHELL=ON
+cmake --build build
+```
 
 Then:
 * `cd GarminFitUtilities`

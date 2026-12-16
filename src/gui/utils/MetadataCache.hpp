@@ -16,12 +16,15 @@
  * The cache is validated using the FIT file's checksum to detect changes.
  * When checksums match, data is loaded from cache (fast). When they differ,
  * the FIT file is re-parsed and the cache is updated, but user-edited fields
- * (like 'name') are preserved.
+ * (like 'name' and 'flags') are preserved.
  *
  * Sidecar file format (.meta):
  *   checksum=12345
+ *   flags=IGNORED
  *   name=My Custom Activity Name
- *   sport=Running
+ *   sport_name=Running
+ *   sport=1
+ *   sub_sport=0
  *   timestamp=1234567890
  *   duration=45:32
  *   distance=8.50 km
@@ -35,7 +38,8 @@ public:
      * @param fitFilePath Path to the FIT file
      * @return true if .meta file exists and checksum matches
      */
-    static bool IsCacheValid(const wxString& fitFilePath);
+    // See core::MetadataCache::IsCacheValid (stampCompressed: scans pass true).
+    static bool IsCacheValid(const wxString& fitFilePath, bool stampCompressed = false);
 
     /**
      * Load activity display data from cache file.
@@ -67,20 +71,4 @@ public:
      * @return Path to .meta file
      */
     static wxString GetMetaFilePath(const wxString& fitFilePath);
-
-private:
-    /**
-     * Read key=value pairs from a file.
-     * @param filePath Path to the file
-     * @return Map of key-value pairs
-     */
-    static std::map<wxString, wxString> ReadKeyValueFile(const wxString& filePath);
-
-    /**
-     * Write key=value pairs to a file.
-     * @param filePath Path to the file
-     * @param data Map of key-value pairs
-     * @return true if successfully written
-     */
-    static bool WriteKeyValueFile(const wxString& filePath, const std::map<wxString, wxString>& data);
 };

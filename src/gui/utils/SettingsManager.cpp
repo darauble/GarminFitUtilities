@@ -1,94 +1,142 @@
 #include "SettingsManager.hpp"
-#include <wx/stdpaths.h>
-#include <memory>
+#include "../../core/SettingsManager.hpp"
+#include <wx/datetime.h>
+
+// The GUI SettingsManager is now a thin wxString<->std::string adapter over the
+// wx-free core::SettingsManager, so the GUI and the TUI (garmin-shell) share a
+// single implementation and a single on-disk file (~/.garmin-disconnect) in the
+// exact wxConfig-compatible format. Unknown keys are preserved by core.
+
+static darauble::core::SettingsManager& Core() {
+    return darauble::core::SettingsManager::Instance();
+}
 
 SettingsManager& SettingsManager::Instance() {
     static SettingsManager instance;
     return instance;
 }
 
-SettingsManager::SettingsManager() {
-    // Create config with application name - wxConfig handles platform-specific paths
-    // Linux: ~/.config/garmin-disconnect/
-    // Windows: HKEY_CURRENT_USER\Software\garmin-disconnect\ (registry)
-    // or %APPDATA%\garmin-disconnect\ (file-based)
-    m_config = std::make_unique<wxConfig>("garmin-disconnect");
-}
-
+SettingsManager::SettingsManager() = default;
 SettingsManager::~SettingsManager() = default;
 
 void SettingsManager::SetLastDirectory(const wxString& path) {
-    m_config->Write("/Directory/LastOpened", path);
-    m_config->Flush();
+    Core().SetLastDirectory(path.ToStdString(wxConvUTF8));
 }
 
 wxString SettingsManager::GetLastDirectory() const {
-    return m_config->Read("/Directory/LastOpened", wxEmptyString);
+    return wxString::FromUTF8(Core().GetLastDirectory());
 }
 
 void SettingsManager::SetWindowPosition(int x, int y) {
-    m_config->Write("/Window/X", x);
-    m_config->Write("/Window/Y", y);
-    m_config->Flush();
+    Core().SetInt("/Window/X", x);
+    Core().SetInt("/Window/Y", y);
 }
 
 void SettingsManager::GetWindowPosition(int& x, int& y) const {
-    x = m_config->ReadLong("/Window/X", -1);
-    y = m_config->ReadLong("/Window/Y", -1);
+    x = Core().GetInt("/Window/X", -1);
+    y = Core().GetInt("/Window/Y", -1);
 }
 
 void SettingsManager::SetWindowSize(int width, int height) {
-    m_config->Write("/Window/Width", width);
-    m_config->Write("/Window/Height", height);
-    m_config->Flush();
+    Core().SetWindowSize(width, height);
 }
 
 void SettingsManager::GetWindowSize(int& width, int& height) const {
-    width = m_config->ReadLong("/Window/Width", 1200);
-    height = m_config->ReadLong("/Window/Height", 800);
+    Core().GetWindowSize(width, height);
 }
 
 void SettingsManager::SetLastViewMode(int mode) {
-    m_config->Write("/View/Mode", mode);
-    m_config->Flush();
+    Core().SetInt("/View/Mode", mode);
 }
 
 int SettingsManager::GetLastViewMode() const {
-    return m_config->ReadLong("/View/Mode", 0); // Default to folder view
+    return Core().GetInt("/View/Mode", 0);
 }
 
 void SettingsManager::SetLastTimeGranularity(int granularity) {
-    m_config->Write("/View/TimeGranularity", granularity);
-    m_config->Flush();
+    Core().SetInt("/View/TimeGranularity", granularity);
 }
 
 int SettingsManager::GetLastTimeGranularity() const {
-    return m_config->ReadLong("/View/TimeGranularity", 2); // Default to Day
+    return Core().GetInt("/View/TimeGranularity", 2);
 }
 
 void SettingsManager::SetDataDirectory(const wxString& path) {
-    m_config->Write("/DataDirectory/Path", path);
-    m_config->Flush();
+    Core().SetString("/DataDirectory/Path", path.ToStdString(wxConvUTF8));
 }
 
 wxString SettingsManager::GetDataDirectory() const {
-    return m_config->Read("/DataDirectory/Path", wxEmptyString);
+    return wxString::FromUTF8(Core().GetString("/DataDirectory/Path", ""));
+}
+
+void SettingsManager::SetWeekStartDay(int day) {
+    Core().SetWeekStartDay(day);
+}
+
+int SettingsManager::GetWeekStartDay() const {
+    return Core().GetWeekStartDay();
+}
+
+void SettingsManager::SetLastCalendarMonth(int year, int month) {
+    Core().SetInt("/Calendar/LastYear", year);
+    Core().SetInt("/Calendar/LastMonth", month);
+}
+
+void SettingsManager::GetLastCalendarMonth(int& year, int& month) const {
+    wxDateTime now = wxDateTime::Now();
+    year = Core().GetInt("/Calendar/LastYear", now.GetYear());
+    month = Core().GetInt("/Calendar/LastMonth", now.GetMonth() + 1);
+}
+
+void SettingsManager::SetShowWeeklySummaries(bool show) {
+    Core().SetInt("/Calendar/ShowWeeklySummaries", show ? 1 : 0);
+}
+
+bool SettingsManager::GetShowWeeklySummaries() const {
+    return Core().GetInt("/Calendar/ShowWeeklySummaries", 1) != 0;
 }
 
 void SettingsManager::SetInt(const wxString& key, int value) {
-    m_config->Write(key, value);
-    m_config->Flush();
+    Core().SetInt(key.ToStdString(wxConvUTF8), value);
 }
 
 int SettingsManager::GetInt(const wxString& key, int defaultValue) const {
-    return m_config->ReadLong(key, defaultValue);
+    return Core().GetInt(key.ToStdString(wxConvUTF8), defaultValue);
 }
 
 void SettingsManager::SetString(const wxString& key, const wxString& value) {
-    m_config->Write(key, value);
-    m_config->Flush();
+    Core().SetString(key.ToStdString(wxConvUTF8), value.ToStdString(wxConvUTF8));
 }
 
 wxString SettingsManager::GetString(const wxString& key, const wxString& defaultValue) const {
-    return m_config->Read(key, defaultValue);
+    return wxString::FromUTF8(
+        Core().GetString(key.ToStdString(wxConvUTF8), defaultValue.ToStdString(wxConvUTF8)));
+}
+
+void SettingsManager::DeleteKey(const wxString& key) {
+    Core().DeleteKey(key.ToStdString(wxConvUTF8));
+}
+
+void SettingsManager::SetPersonalApiKey(const wxString& key) {
+    Core().SetPersonalApiKey(key.ToStdString(wxConvUTF8));
+}
+
+wxString SettingsManager::GetPersonalApiKey() const {
+    return wxString::FromUTF8(Core().GetPersonalApiKey());
+}
+
+void SettingsManager::SetDownloadRememberFolder(bool remember) {
+    Core().SetInt("/Download/RememberFolder", remember ? 1 : 0);
+}
+
+bool SettingsManager::GetDownloadRememberFolder() const {
+    return Core().GetInt("/Download/RememberFolder", 0) != 0;
+}
+
+void SettingsManager::SetDownloadFolder(const wxString& path) {
+    Core().SetString("/Download/Folder", path.ToStdString(wxConvUTF8));
+}
+
+wxString SettingsManager::GetDownloadFolder() const {
+    return wxString::FromUTF8(Core().GetString("/Download/Folder", ""));
 }

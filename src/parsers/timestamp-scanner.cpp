@@ -1,6 +1,6 @@
 #include "timestamp-scanner.hpp"
 
-#include <fit_profile.hpp>
+#include <fit_profile_ext.hpp>
 
 #include <cstdint>
 
@@ -8,7 +8,7 @@ namespace darauble {
 
 void TimestampScanner::record(const FitDefinitionMessage& d, const FitDataMessage& m) {
     for (auto &f : d.fields) {
-        auto fieldMeta = fit::Profile::GetField(d.globalMessageNumber, f.fieldNumber);
+        auto fieldMeta = metadata::Profile::GetField(d.globalMessageNumber, f.fieldNumber);
 
         if (fieldMeta && fieldMeta->profileType == fit::Profile::Type::DateTime) {
             uint64_t offset, recordOffset;

@@ -15,7 +15,7 @@ void IFileOperations::OpenInFileManager(const wxString& path, const wxString& se
     if (!selectFile.IsEmpty()) {
         // First try with file managers that support file selection
         wxString fullPath = path + wxFileName::GetPathSeparator() + selectFile;
-        
+
         // Check which file managers are available and try them
         if (wxFileExists("/usr/bin/nautilus")) {
             wxExecute(wxString::Format("nautilus --select \"%s\"", fullPath), wxEXEC_ASYNC);

@@ -1,3 +1,4 @@
+#include "garmin-version.hpp"
 #include <cmath>
 #include <iostream>
 #include <iomanip>
@@ -8,7 +9,7 @@
 #include "single-point.hpp"
 #include "single-summary.hpp"
 
-constexpr auto VERSION = "1.1.0";
+constexpr auto VERSION = GARMIN_FIT_UTILITIES_VERSION_STRING;
 
 using namespace darauble;
 
@@ -63,7 +64,7 @@ int main(int argc, char *argv[]) {
     try {
         SingleSummary summary;
         SinglePointHandler handler(summary, cargs["sport"], search_box);
-        DirectoryScanner scanner {handler, { ".fit" }};
+        DirectoryScanner scanner {handler, { ".fit", ".fit.7z" }};
 
         scanner.scan(cargs["input"].s());
         std::cout << summary;

@@ -38,6 +38,8 @@ private:
 public:
     void SetDirectory(const wxString& path);
     wxString GetSelectedPath() const;
+    // Time mode reads the .meta of every FIT file when the tree is built.
+    bool IsTimeMode() const { return m_currentMode == VIEW_TIME; }
     
 private:
     // Structure to store tree node information for sorting
@@ -54,7 +56,12 @@ private:
     void ScanDirectoryForTimeHierarchy(const wxString& path, const wxString& relativePath,
         std::map<wxString, std::map<wxString, std::map<wxString, std::map<wxString, std::vector<wxString>>>>>& timeTree,
         int granularity);
-    
+
+    // Helper methods for week calculations
+    int GetISOWeekNumber(const wxDateTime& date);
+    wxString GetISOWeekYear(const wxDateTime& date);
+    wxString GetWeekOwnerMonth(const wxDateTime& weekDate);
+
     // Helper methods for sorting with hierarchy preservation
     void CopySubtree(wxTreeItemId source, TreeNodeInfo& nodeInfo);
     void RecreateSubtree(wxTreeItemId parent, const TreeNodeInfo& nodeInfo);

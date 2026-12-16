@@ -1,0 +1,1152 @@
+{
+  "sports": {
+    "OTHER": {
+      "id": "OTHER",
+      "name": "Other",
+      "iconChar": "\u2022",
+      "allowedSubsports": ["GENERIC", "MAP"],
+      "category": "Other",
+      "backgroundColor": "#8B4513"
+    },
+    "RUNNING": {
+      "id": "RUNNING",
+      "name": "Running",
+      "iconChar": "R",
+      "allowedSubsports": ["GENERIC", "TREADMILL", "STREET", "TRAIL", "TRACK", "INDOOR_RUNNING"],
+      "category": "Endurance",
+      "backgroundColor": "#CC2200"
+    },
+    "CYCLING": {
+      "id": "CYCLING",
+      "name": "Cycling",
+      "iconChar": "\u0042",
+      "allowedSubsports": ["GENERIC", "ROAD", "MOUNTAIN", "DOWNHILL", "CYCLOCROSS", "HAND_CYCLING", "TRACK_CYCLING", "SPIN", "INDOOR_CYCLING", "BMX", "GRAVEL_CYCLING"],
+      "category": "Endurance",
+      "backgroundColor": "#90EE90"
+    },
+    "TRANSITION": {
+      "id": "TRANSITION",
+      "name": "Transition",
+      "iconChar": "\u27FC",
+      "allowedSubsports": ["GENERIC", "BIKE_TO_RUN_TRANSITION", "RUN_TO_BIKE_TRANSITION", "SWIM_TO_BIKE_TRANSITION"],
+      "category": "Endurance",
+      "backgroundColor": "#8B4513"
+    },
+    "FITNESS_EQUIPMENT": {
+      "id": "FITNESS_EQUIPMENT",
+      "name": "Fitness Equipment",
+      "iconChar": "\u0023",
+      "allowedSubsports": ["GENERIC", "ELLIPTICAL", "STAIR_CLIMBING", "INDOOR_ROWING", "YOGA", "PILATES"],
+      "category": "Strength",
+      "backgroundColor": "#F27525"
+    },
+    "SWIMMING": {
+      "id": "SWIMMING",
+      "name": "Swimming",
+      "iconChar": "\u0053",
+      "allowedSubsports": ["GENERIC", "LAP_SWIMMING", "OPEN_WATER"],
+      "category": "Water",
+      "backgroundColor": "#65aaf7"
+    },
+    "BASKETBALL": {
+      "id": "BASKETBALL",
+      "name": "Basketball",
+      "iconChar": "\uF10B",
+      "allowedSubsports": ["GENERIC"],
+      "category": "Team",
+      "backgroundColor": "#8B4513"
+    },
+    "SOCCER": {
+      "id": "SOCCER",
+      "name": "Soccer",
+      "iconChar": "\uF16A",
+      "allowedSubsports": ["GENERIC"],
+      "category": "Team",
+      "backgroundColor": "#8B4513"
+    },
+    "TENNIS": {
+      "id": "TENNIS",
+      "name": "Tennis",
+      "iconChar": "\uF175",
+      "allowedSubsports": ["GENERIC"],
+      "category": "Racket",
+      "backgroundColor": "#8B4513"
+    },
+    "AMERICAN_FOOTBALL": {
+      "id": "AMERICAN_FOOTBALL",
+      "name": "American Football",
+      "iconChar": "\uF103",
+      "allowedSubsports": ["GENERIC"],
+      "category": "Team",
+      "backgroundColor": "#8B4513"
+    },
+    "TRAINING": {
+      "id": "TRAINING",
+      "name": "Training",
+      "iconChar": "\u0023",
+      "allowedSubsports": ["GENERIC", "STRENGTH_TRAINING", "YOGA", "PILATES", "CARDIO_TRAINING", "BREATHING", "FLEXIBILITY_TRAINING"],
+      "category": "Strength",
+      "backgroundColor": "#FFA500"
+    },
+    "WALKING": {
+      "id": "WALKING",
+      "name": "Walking",
+      "iconChar": "\u0057",
+      "allowedSubsports": ["GENERIC", "CASUAL_WALKING", "SPEED_WALKING"],
+      "category": "Endurance",
+      "backgroundColor": "#04873B"
+    },
+    "CROSS_COUNTRY_SKIING": {
+      "id": "CROSS_COUNTRY_SKIING",
+      "name": "Cross Country Skiing",
+      "iconChar": "\uF116",
+      "allowedSubsports": ["GENERIC", "SKATE_SKIING"],
+      "category": "Winter",
+      "backgroundColor": "#8B4513"
+    },
+    "ALPINE_SKIING": {
+      "id": "ALPINE_SKIING",
+      "name": "Alpine Skiing",
+      "iconChar": "\uF15D",
+      "allowedSubsports": ["GENERIC", "BACKCOUNTRY", "RESORT"],
+      "category": "Winter",
+      "backgroundColor": "#8B4513"
+    },
+    "SNOWBOARDING": {
+      "id": "SNOWBOARDING",
+      "name": "Snowboarding",
+      "iconChar": "\uF15E",
+      "allowedSubsports": ["GENERIC", "BACKCOUNTRY", "RESORT"],
+      "category": "Winter",
+      "backgroundColor": "#8B4513"
+    },
+    "ROWING": {
+      "id": "ROWING",
+      "name": "Rowing",
+      "iconChar": "\uF15F",
+      "allowedSubsports": ["GENERIC", "INDOOR_ROWING"],
+      "category": "Water",
+      "backgroundColor": "#8B4513"
+    },
+    "MOUNTAINEERING": {
+      "id": "MOUNTAINEERING",
+      "name": "Mountaineering",
+      "iconChar": "\u0048",
+      "allowedSubsports": ["GENERIC"],
+      "category": "Endurance",
+      "backgroundColor": "#8B4513"
+    },
+    "HIKING": {
+      "id": "HIKING",
+      "name": "Hiking",
+      "iconChar": "\u0048",
+      "allowedSubsports": ["GENERIC", "RUCKING"],
+      "category": "Endurance",
+      "backgroundColor": "#043f1d"
+    },
+    "MULTISPORT": {
+      "id": "MULTISPORT",
+      "name": "Multisport",
+      "iconChar": "\uE00B",
+      "allowedSubsports": ["GENERIC"],
+      "category": "Endurance",
+      "backgroundColor": "#8B4513"
+    },
+    "PADDLING": {
+      "id": "PADDLING",
+      "name": "Paddling",
+      "iconChar": "\uF143",
+      "allowedSubsports": ["GENERIC", "WHITEWATER"],
+      "category": "Water",
+      "backgroundColor": "#8B4513"
+    },
+    "FLYING": {
+      "id": "FLYING",
+      "name": "Flying",
+      "iconChar": "\uF130",
+      "allowedSubsports": ["GENERIC", "RC_DRONE", "WINGSUIT", "FLY_CANOPY", "FLY_PARAGLIDE", "FLY_PARAMOTOR", "FLY_PRESSURIZED", "FLY_NAVIGATE", "FLY_TIMER", "FLY_ALTIMETER", "FLY_WX", "FLY_VFR", "FLY_IFR"],
+      "category": "Other",
+      "backgroundColor": "#8B4513"
+    },
+    "E_BIKING": {
+      "id": "E_BIKING",
+      "name": "E-Biking",
+      "iconChar": "\uF126",
+      "allowedSubsports": ["GENERIC", "E_BIKE_FITNESS", "E_BIKE_MOUNTAIN"],
+      "category": "Endurance",
+      "backgroundColor": "#8B4513"
+    },
+    "MOTORCYCLING": {
+      "id": "MOTORCYCLING",
+      "name": "Motorcycling",
+      "iconChar": "\uF14B",
+      "allowedSubsports": ["GENERIC", "ATV", "MOTOCROSS"],
+      "category": "Other",
+      "backgroundColor": "#8B4513"
+    },
+    "BOATING": {
+      "id": "BOATING",
+      "name": "Boating",
+      "iconChar": "\uF10D",
+      "allowedSubsports": ["GENERIC"],
+      "category": "Water",
+      "backgroundColor": "#8B4513"
+    },
+    "DRIVING": {
+      "id": "DRIVING",
+      "name": "Driving",
+      "iconChar": "\uF125",
+      "allowedSubsports": ["GENERIC"],
+      "category": "Other",
+      "backgroundColor": "#8B4513"
+    },
+    "GOLF": {
+      "id": "GOLF",
+      "name": "Golf",
+      "iconChar": "\uE61C",
+      "allowedSubsports": ["GENERIC"],
+      "category": "Other",
+      "backgroundColor": "#8B4513"
+    },
+    "HANG_GLIDING": {
+      "id": "HANG_GLIDING",
+      "name": "Hang Gliding",
+      "iconChar": "\uF130",
+      "allowedSubsports": ["GENERIC"],
+      "category": "Other",
+      "backgroundColor": "#8B4513"
+    },
+    "HORSEBACK_RIDING": {
+      "id": "HORSEBACK_RIDING",
+      "name": "Horseback Riding",
+      "iconChar": "\uF136",
+      "allowedSubsports": ["GENERIC"],
+      "category": "Other",
+      "backgroundColor": "#8B4513"
+    },
+    "HUNTING": {
+      "id": "HUNTING",
+      "name": "Hunting",
+      "iconChar": "\uF137",
+      "allowedSubsports": ["GENERIC"],
+      "category": "Other",
+      "backgroundColor": "#8B4513"
+    },
+    "FISHING": {
+      "id": "FISHING",
+      "name": "Fishing",
+      "iconChar": "\uF12E",
+      "allowedSubsports": ["GENERIC"],
+      "category": "Other",
+      "backgroundColor": "#8B4513"
+    },
+    "INLINE_SKATING": {
+      "id": "INLINE_SKATING",
+      "name": "Inline Skating",
+      "iconChar": "\uF141",
+      "allowedSubsports": ["GENERIC"],
+      "category": "Endurance",
+      "backgroundColor": "#8B4513"
+    },
+    "ROCK_CLIMBING": {
+      "id": "ROCK_CLIMBING",
+      "name": "Rock Climbing",
+      "iconChar": "\uE626",
+      "allowedSubsports": ["GENERIC", "INDOOR_CLIMBING", "BOULDERING"],
+      "category": "Strength",
+      "backgroundColor": "#8B4513"
+    },
+    "SAILING": {
+      "id": "SAILING",
+      "name": "Sailing",
+      "iconChar": "\uF163",
+      "allowedSubsports": ["GENERIC", "SAIL_RACE"],
+      "category": "Water",
+      "backgroundColor": "#8B4513"
+    },
+    "ICE_SKATING": {
+      "id": "ICE_SKATING",
+      "name": "Ice Skating",
+      "iconChar": "\uF166",
+      "allowedSubsports": ["GENERIC"],
+      "category": "Winter",
+      "backgroundColor": "#8B4513"
+    },
+    "SKY_DIVING": {
+      "id": "SKY_DIVING",
+      "name": "Sky Diving",
+      "iconChar": "\uF130",
+      "allowedSubsports": ["GENERIC"],
+      "category": "Other",
+      "backgroundColor": "#8B4513"
+    },
+    "SNOWSHOEING": {
+      "id": "SNOWSHOEING",
+      "name": "Snowshoeing",
+      "iconChar": "\uF168",
+      "allowedSubsports": ["GENERIC"],
+      "category": "Winter",
+      "backgroundColor": "#8B4513"
+    },
+    "SNOWMOBILING": {
+      "id": "SNOWMOBILING",
+      "name": "Snowmobiling",
+      "iconChar": "\uF169",
+      "allowedSubsports": ["GENERIC"],
+      "category": "Winter",
+      "backgroundColor": "#8B4513"
+    },
+    "STAND_UP_PADDLEBOARDING": {
+      "id": "STAND_UP_PADDLEBOARDING",
+      "name": "Stand Up Paddleboarding",
+      "iconChar": "\uF16F",
+      "allowedSubsports": ["GENERIC"],
+      "category": "Water",
+      "backgroundColor": "#8B4513"
+    },
+    "SURFING": {
+      "id": "SURFING",
+      "name": "Surfing",
+      "iconChar": "\uF172",
+      "allowedSubsports": ["GENERIC"],
+      "category": "Water",
+      "backgroundColor": "#8B4513"
+    },
+    "WAKEBOARDING": {
+      "id": "WAKEBOARDING",
+      "name": "Wakeboarding",
+      "iconChar": "\uF17E",
+      "allowedSubsports": ["GENERIC"],
+      "category": "Water",
+      "backgroundColor": "#8B4513"
+    },
+    "WATER_SKIING": {
+      "id": "WATER_SKIING",
+      "name": "Water Skiing",
+      "iconChar": "\uF182",
+      "allowedSubsports": ["GENERIC"],
+      "category": "Water",
+      "backgroundColor": "#8B4513"
+    },
+    "KAYAKING": {
+      "id": "KAYAKING",
+      "name": "Kayaking",
+      "iconChar": "\uF143",
+      "allowedSubsports": ["GENERIC", "WHITEWATER"],
+      "category": "Water",
+      "backgroundColor": "#8B4513"
+    },
+    "RAFTING": {
+      "id": "RAFTING",
+      "name": "Rafting",
+      "iconChar": "\uF185",
+      "allowedSubsports": ["GENERIC", "WHITEWATER"],
+      "category": "Water",
+      "backgroundColor": "#8B4513"
+    },
+    "WINDSURFING": {
+      "id": "WINDSURFING",
+      "name": "Windsurfing",
+      "iconChar": "\uF186",
+      "allowedSubsports": ["GENERIC"],
+      "category": "Water",
+      "backgroundColor": "#8B4513"
+    },
+    "KITESURFING": {
+      "id": "KITESURFING",
+      "name": "Kitesurfing",
+      "iconChar": "\uF144",
+      "allowedSubsports": ["GENERIC"],
+      "category": "Water",
+      "backgroundColor": "#8B4513"
+    },
+    "TACTICAL": {
+      "id": "TACTICAL",
+      "name": "Tactical",
+      "iconChar": "\uF175",
+      "allowedSubsports": ["GENERIC"],
+      "category": "Other",
+      "backgroundColor": "#8B4513"
+    },
+    "JUMPMASTER": {
+      "id": "JUMPMASTER",
+      "name": "Jumpmaster",
+      "iconChar": "\uF130",
+      "allowedSubsports": ["GENERIC"],
+      "category": "Other",
+      "backgroundColor": "#8B4513"
+    },
+    "BOXING": {
+      "id": "BOXING",
+      "name": "Boxing",
+      "iconChar": "\uF110",
+      "allowedSubsports": ["GENERIC"],
+      "category": "Combat",
+      "backgroundColor": "#8B4513"
+    },
+    "FLOOR_CLIMBING": {
+      "id": "FLOOR_CLIMBING",
+      "name": "Floor Climbing",
+      "iconChar": "\uF12F",
+      "allowedSubsports": ["GENERIC"],
+      "category": "Strength",
+      "backgroundColor": "#8B4513"
+    },
+    "BASEBALL": {
+      "id": "BASEBALL",
+      "name": "Baseball",
+      "iconChar": "\uF10A",
+      "allowedSubsports": ["GENERIC"],
+      "category": "Team",
+      "backgroundColor": "#8B4513"
+    },
+    "STOPWATCH": {
+      "id": "STOPWATCH",
+      "name": "Stopwatch",
+      "iconChar": "\u2686",
+      "allowedSubsports": ["GENERIC"],
+      "category": "Other",
+      "backgroundColor": "#8B4513"
+    },
+    "DIVING": {
+      "id": "DIVING",
+      "name": "Diving",
+      "iconChar": "\uF123",
+      "allowedSubsports": ["GENERIC", "SINGLE_GAS_DIVING", "MULTI_GAS_DIVING", "GAUGE_DIVING", "APNEA_DIVING", "APNEA_HUNTING"],
+      "category": "Water",
+      "backgroundColor": "#8B4513"
+    },
+    "HEALTH_SNAPSHOT": {
+      "id": "HEALTH_SNAPSHOT",
+      "name": "Health Snapshot",
+      "iconChar": "\uF241",
+      "allowedSubsports": ["GENERIC"],
+      "category": "Other",
+      "backgroundColor": "#A0C0C0"
+    },
+    "INCIDENT": {
+      "id": "INCIDENT",
+      "name": "Incident",
+      "iconChar": "\uF12A",
+      "allowedSubsports": ["INCIDENT"],
+      "category": "Other",
+      "backgroundColor": "#FF0000"
+    },
+    "HIIT": {
+      "id": "HIIT",
+      "name": "HIIT",
+      "iconChar": "\uF135",
+      "allowedSubsports": ["GENERIC", "HIIT"],
+      "category": "Strength",
+      "backgroundColor": "#8B4513"
+    },
+    "RACKET": {
+      "id": "RACKET",
+      "name": "Racket Sports",
+      "iconChar": "\uF15A",
+      "allowedSubsports": ["GENERIC", "PICKLEBALL", "PADEL", "SQUASH", "BADMINTON", "RACQUETBALL", "TABLE_TENNIS"],
+      "category": "Racket",
+      "backgroundColor": "#8B4513"
+    },
+    "WHEELCHAIR_PUSH_WALK": {
+      "id": "WHEELCHAIR_PUSH_WALK",
+      "name": "Wheelchair Push Walk",
+      "iconChar": "\uF187",
+      "allowedSubsports": ["GENERIC", "INDOOR_WHEELCHAIR_WALK"],
+      "category": "Endurance",
+      "backgroundColor": "#8B4513"
+    },
+    "WHEELCHAIR_PUSH_RUN": {
+      "id": "WHEELCHAIR_PUSH_RUN",
+      "name": "Wheelchair Push Run",
+      "iconChar": "\uF13F",
+      "allowedSubsports": ["GENERIC", "INDOOR_WHEELCHAIR_RUN"],
+      "category": "Endurance",
+      "backgroundColor": "#8B4513"
+    },
+    "MEDITATION": {
+      "id": "MEDITATION",
+      "name": "Meditation",
+      "iconChar": "\uF146",
+      "allowedSubsports": ["GENERIC", "BREATHING"],
+      "category": "Other",
+      "backgroundColor": "#b0c2ff"
+    },
+    "DISC_GOLF": {
+      "id": "DISC_GOLF",
+      "name": "Disc Golf",
+      "iconChar": "\uF11B",
+      "allowedSubsports": ["GENERIC"],
+      "category": "Other",
+      "backgroundColor": "#8B4513"
+    },
+    "CRICKET": {
+      "id": "CRICKET",
+      "name": "Cricket",
+      "iconChar": "\uF114",
+      "allowedSubsports": ["GENERIC"],
+      "category": "Team",
+      "backgroundColor": "#8B4513"
+    },
+    "RUGBY": {
+      "id": "RUGBY",
+      "name": "Rugby",
+      "iconChar": "\uF161",
+      "allowedSubsports": ["GENERIC"],
+      "category": "Team",
+      "backgroundColor": "#8B4513"
+    },
+    "HOCKEY": {
+      "id": "HOCKEY",
+      "name": "Hockey",
+      "iconChar": "\uF138",
+      "allowedSubsports": ["GENERIC"],
+      "category": "Team",
+      "backgroundColor": "#8B4513"
+    },
+    "LACROSSE": {
+      "id": "LACROSSE",
+      "name": "Lacrosse",
+      "iconChar": "\uF145",
+      "allowedSubsports": ["GENERIC"],
+      "category": "Team",
+      "backgroundColor": "#8B4513"
+    },
+    "VOLLEYBALL": {
+      "id": "VOLLEYBALL",
+      "name": "Volleyball",
+      "iconChar": "\uF17D",
+      "allowedSubsports": ["GENERIC"],
+      "category": "Team",
+      "backgroundColor": "#8B4513"
+    },
+    "WATER_TUBING": {
+      "id": "WATER_TUBING",
+      "name": "Water Tubing",
+      "iconChar": "\uF181",
+      "allowedSubsports": ["GENERIC"],
+      "category": "Water",
+      "backgroundColor": "#8B4513"
+    },
+    "WAKESURFING": {
+      "id": "WAKESURFING",
+      "name": "Wakesurfing",
+      "iconChar": "\uF17F",
+      "allowedSubsports": ["GENERIC"],
+      "category": "Water",
+      "backgroundColor": "#8B4513"
+    },
+    "MIXED_MARTIAL_ARTS": {
+      "id": "MIXED_MARTIAL_ARTS",
+      "name": "Mixed Martial Arts",
+      "iconChar": "\uF147",
+      "allowedSubsports": ["GENERIC"],
+      "category": "Combat",
+      "backgroundColor": "#8B4513"
+    },
+    "OVERLAND": {
+      "id": "OVERLAND",
+      "name": "Overland",
+      "iconChar": "\uF153",
+      "allowedSubsports": ["OVERLAND"],
+      "category": "Other",
+      "backgroundColor": "#8B4513"
+    },
+    "SNORKELING": {
+      "id": "SNORKELING",
+      "name": "Snorkeling",
+      "iconChar": "\uF167",
+      "allowedSubsports": ["GENERIC"],
+      "category": "Water",
+      "backgroundColor": "#8B4513"
+    },
+    "DANCE": {
+      "id": "DANCE",
+      "name": "Dance",
+      "iconChar": "\uF11A",
+      "allowedSubsports": ["GENERIC"],
+      "category": "Other",
+      "backgroundColor": "#8B4513"
+    },
+    "JUMP_ROPE": {
+      "id": "JUMP_ROPE",
+      "name": "Jump Rope",
+      "iconChar": "\uF142",
+      "allowedSubsports": ["GENERIC"],
+      "category": "Strength",
+      "backgroundColor": "#8B4513"
+    },
+    "MOBILITY": {
+      "id": "MOBILITY",
+      "name": "Mobility",
+      "iconChar": "\uF149",
+      "allowedSubsports": ["GENERIC"],
+      "category": "Other",
+      "backgroundColor": "#8B4513"
+    }
+  },
+  "subsports": {
+    "GENERIC": {
+      "id": "GENERIC",
+      "name": "Generic",
+      "iconChar": "\u2022",
+      "backgroundColor": ""
+    },
+    "TREADMILL": {
+      "id": "TREADMILL",
+      "name": "Treadmill",
+      "iconChar": "\uF179",
+      "backgroundColor": ""
+    },
+    "STREET": {
+      "id": "STREET",
+      "name": "Street",
+      "iconChar": "\u0052",
+      "backgroundColor": ""
+    },
+    "TRAIL": {
+      "id": "TRAIL",
+      "name": "Trail",
+      "iconChar": "\uF178",
+      "backgroundColor": ""
+    },
+    "TRACK": {
+      "id": "TRACK",
+      "name": "Track",
+      "iconChar": "\uF177",
+      "backgroundColor": ""
+    },
+    "SPIN": {
+      "id": "SPIN",
+      "name": "Spin",
+      "iconChar": "\uF13B",
+      "backgroundColor": ""
+    },
+    "INDOOR_CYCLING": {
+      "id": "INDOOR_CYCLING",
+      "name": "Indoor Cycling",
+      "iconChar": "\uF13B",
+      "backgroundColor": ""
+    },
+    "ROAD": {
+      "id": "ROAD",
+      "name": "Road",
+      "iconChar": "\u0052",
+      "backgroundColor": ""
+    },
+    "MOUNTAIN": {
+      "id": "MOUNTAIN",
+      "name": "Mountain",
+      "iconChar": "\uF14C",
+      "backgroundColor": ""
+    },
+    "DOWNHILL": {
+      "id": "DOWNHILL",
+      "name": "Downhill",
+      "iconChar": "\uF124",
+      "backgroundColor": ""
+    },
+    "RECUMBENT": {
+      "id": "RECUMBENT",
+      "name": "Recumbent",
+      "iconChar": "\u0042",
+      "backgroundColor": ""
+    },
+    "CYCLOCROSS": {
+      "id": "CYCLOCROSS",
+      "name": "Cyclocross",
+      "iconChar": "\uF119",
+      "backgroundColor": ""
+    },
+    "HAND_CYCLING": {
+      "id": "HAND_CYCLING",
+      "name": "Hand Cycling",
+      "iconChar": "\uF133",
+      "backgroundColor": ""
+    },
+    "TRACK_CYCLING": {
+      "id": "TRACK_CYCLING",
+      "name": "Track Cycling",
+      "iconChar": "\uF176",
+      "backgroundColor": ""
+    },
+    "INDOOR_ROWING": {
+      "id": "INDOOR_ROWING",
+      "name": "Indoor Rowing",
+      "iconChar": "\uF13D",
+      "backgroundColor": ""
+    },
+    "ELLIPTICAL": {
+      "id": "ELLIPTICAL",
+      "name": "Elliptical",
+      "iconChar": "\uE90F",
+      "backgroundColor": ""
+    },
+    "STAIR_CLIMBING": {
+      "id": "STAIR_CLIMBING",
+      "name": "Stair Climbing",
+      "iconChar": "\uF16D",
+      "backgroundColor": ""
+    },
+    "LAP_SWIMMING": {
+      "id": "LAP_SWIMMING",
+      "name": "Pool Swimming",
+      "iconChar": "\uF151",
+      "backgroundColor": ""
+    },
+    "OPEN_WATER": {
+      "id": "OPEN_WATER",
+      "name": "Open Water",
+      "iconChar": "\uF151",
+      "backgroundColor": ""
+    },
+    "FLEXIBILITY_TRAINING": {
+      "id": "FLEXIBILITY_TRAINING",
+      "name": "Flexibility Training",
+      "iconChar": "\uF149",
+      "backgroundColor": ""
+    },
+    "STRENGTH_TRAINING": {
+      "id": "STRENGTH_TRAINING",
+      "name": "Strength Training",
+      "iconChar": "\uF171",
+      "backgroundColor": ""
+    },
+    "WARM_UP": {
+      "id": "WARM_UP",
+      "name": "Warm Up",
+      "iconChar": "\u2022",
+      "backgroundColor": ""
+    },
+    "MATCH": {
+      "id": "MATCH",
+      "name": "Match",
+      "iconChar": "\u2022",
+      "backgroundColor": ""
+    },
+    "EXERCISE": {
+      "id": "EXERCISE",
+      "name": "Exercise",
+      "iconChar": "\u2022",
+      "backgroundColor": ""
+    },
+    "CHALLENGE": {
+      "id": "CHALLENGE",
+      "name": "Challenge",
+      "iconChar": "\u2022",
+      "backgroundColor": ""
+    },
+    "INDOOR_SKIING": {
+      "id": "INDOOR_SKIING",
+      "name": "Indoor Skiing",
+      "iconChar": "\uF116",
+      "backgroundColor": ""
+    },
+    "CARDIO_TRAINING": {
+      "id": "CARDIO_TRAINING",
+      "name": "Cardio Training",
+      "iconChar": "\uF113",
+      "backgroundColor": ""
+    },
+    "INDOOR_WALKING": {
+      "id": "INDOOR_WALKING",
+      "name": "Indoor Walking",
+      "iconChar": "\u0057",
+      "backgroundColor": ""
+    },
+    "E_BIKE_FITNESS": {
+      "id": "E_BIKE_FITNESS",
+      "name": "E-Bike Fitness",
+      "iconChar": "\uF126",
+      "backgroundColor": ""
+    },
+    "BMX": {
+      "id": "BMX",
+      "name": "BMX",
+      "iconChar": "\uF2DC",
+      "backgroundColor": ""
+    },
+    "CASUAL_WALKING": {
+      "id": "CASUAL_WALKING",
+      "name": "Casual Walking",
+      "iconChar": "\u0057",
+      "backgroundColor": ""
+    },
+    "SPEED_WALKING": {
+      "id": "SPEED_WALKING",
+      "name": "Speed Walking",
+      "iconChar": "\u0057",
+      "backgroundColor": ""
+    },
+    "BIKE_TO_RUN_TRANSITION": {
+      "id": "BIKE_TO_RUN_TRANSITION",
+      "name": "Bike to Run Transition",
+      "iconChar": "\u27fc",
+      "backgroundColor": ""
+    },
+    "RUN_TO_BIKE_TRANSITION": {
+      "id": "RUN_TO_BIKE_TRANSITION",
+      "name": "Run to Bike Transition",
+      "iconChar": "\u27fc",
+      "backgroundColor": ""
+    },
+    "SWIM_TO_BIKE_TRANSITION": {
+      "id": "SWIM_TO_BIKE_TRANSITION",
+      "name": "Swim to Bike Transition",
+      "iconChar": "\u27fc",
+      "backgroundColor": ""
+    },
+    "ATV": {
+      "id": "ATV",
+      "name": "ATV",
+      "iconChar": "\uF105",
+      "backgroundColor": ""
+    },
+    "MOTOCROSS": {
+      "id": "MOTOCROSS",
+      "name": "Motocross",
+      "iconChar": "\uF14A",
+      "backgroundColor": ""
+    },
+    "BACKCOUNTRY": {
+      "id": "BACKCOUNTRY",
+      "name": "Backcountry",
+      "iconChar": "\uF107",
+      "backgroundColor": ""
+    },
+    "RESORT": {
+      "id": "RESORT",
+      "name": "Resort",
+      "iconChar": "\uF15D",
+      "backgroundColor": ""
+    },
+    "RC_DRONE": {
+      "id": "RC_DRONE",
+      "name": "RC Drone",
+      "iconChar": "\uF130",
+      "backgroundColor": ""
+    },
+    "WINGSUIT": {
+      "id": "WINGSUIT",
+      "name": "Wingsuit",
+      "iconChar": "\uF130",
+      "backgroundColor": ""
+    },
+    "WHITEWATER": {
+      "id": "WHITEWATER",
+      "name": "Whitewater",
+      "iconChar": "\uF185",
+      "backgroundColor": ""
+    },
+    "SKATE_SKIING": {
+      "id": "SKATE_SKIING",
+      "name": "Skate Skiing",
+      "iconChar": "\uF165",
+      "backgroundColor": ""
+    },
+    "YOGA": {
+      "id": "YOGA",
+      "name": "Yoga",
+      "iconChar": "\uF189",
+      "backgroundColor": "#1265C2"
+    },
+    "PILATES": {
+      "id": "PILATES",
+      "name": "Pilates",
+      "iconChar": "\uF158",
+      "backgroundColor": ""
+    },
+    "INDOOR_RUNNING": {
+      "id": "INDOOR_RUNNING",
+      "name": "Indoor Running",
+      "iconChar": "\uF13E",
+      "backgroundColor": ""
+    },
+    "GRAVEL_CYCLING": {
+      "id": "GRAVEL_CYCLING",
+      "name": "Gravel Cycling",
+      "iconChar": "\uF132",
+      "backgroundColor": ""
+    },
+    "E_BIKE_MOUNTAIN": {
+      "id": "E_BIKE_MOUNTAIN",
+      "name": "E-Mountain Bike",
+      "iconChar": "\uF128",
+      "backgroundColor": ""
+    },
+    "COMMUTING": {
+      "id": "COMMUTING",
+      "name": "Commuting",
+      "iconChar": "\u0042",
+      "backgroundColor": ""
+    },
+    "MIXED_SURFACE": {
+      "id": "MIXED_SURFACE",
+      "name": "Mixed Surface",
+      "iconChar": "\u0042",
+      "backgroundColor": ""
+    },
+    "NAVIGATE": {
+      "id": "NAVIGATE",
+      "name": "Navigate",
+      "iconChar": "\uF2A2",
+      "backgroundColor": ""
+    },
+    "TRACK_ME": {
+      "id": "TRACK_ME",
+      "name": "Track Me",
+      "iconChar": "\u301C",
+      "backgroundColor": ""
+    },
+    "MAP": {
+      "id": "MAP",
+      "name": "Map",
+      "iconChar": "\uF264",
+      "backgroundColor": ""
+    },
+    "SINGLE_GAS_DIVING": {
+      "id": "SINGLE_GAS_DIVING",
+      "name": "Single Gas Diving",
+      "iconChar": "\uF122",
+      "backgroundColor": ""
+    },
+    "MULTI_GAS_DIVING": {
+      "id": "MULTI_GAS_DIVING",
+      "name": "Multi Gas Diving",
+      "iconChar": "\uF120",
+      "backgroundColor": ""
+    },
+    "GAUGE_DIVING": {
+      "id": "GAUGE_DIVING",
+      "name": "Gauge Diving",
+      "iconChar": "\uF11F",
+      "backgroundColor": ""
+    },
+    "APNEA_DIVING": {
+      "id": "APNEA_DIVING",
+      "name": "Apnea Diving",
+      "iconChar": "\uF11D",
+      "backgroundColor": ""
+    },
+    "APNEA_HUNTING": {
+      "id": "APNEA_HUNTING",
+      "name": "Apnea Hunting",
+      "iconChar": "\uF11C",
+      "backgroundColor": ""
+    },
+    "VIRTUAL_ACTIVITY": {
+      "id": "VIRTUAL_ACTIVITY",
+      "name": "Virtual Activity",
+      "iconChar": "\uF17C",
+      "backgroundColor": ""
+    },
+    "OBSTACLE": {
+      "id": "OBSTACLE",
+      "name": "Obstacle Run",
+      "iconChar": "\uF14D",
+      "backgroundColor": ""
+    },
+    "INCIDENT": {
+      "id": "INCIDENT",
+      "name": "Incident",
+      "iconChar": "\uF12A",
+      "backgroundColor": ""
+    },
+    "BREATHING": {
+      "id": "BREATHING",
+      "name": "Breathwork",
+      "iconChar": "\uF111",
+      "backgroundColor": ""
+    },
+    "SAIL_RACE": {
+      "id": "SAIL_RACE",
+      "name": "Sail Race",
+      "iconChar": "\uF163",
+      "backgroundColor": ""
+    },
+    "ULTRA": {
+      "id": "ULTRA",
+      "name": "Ultra",
+      "iconChar": "\uF17B",
+      "backgroundColor": ""
+    },
+    "INDOOR_CLIMBING": {
+      "id": "INDOOR_CLIMBING",
+      "name": "Indoor Climbing",
+      "iconChar": "\uF13A",
+      "backgroundColor": ""
+    },
+    "BOULDERING": {
+      "id": "BOULDERING",
+      "name": "Bouldering",
+      "iconChar": "\uF10F",
+      "backgroundColor": ""
+    },
+    "HIIT": {
+      "id": "HIIT",
+      "name": "HIIT",
+      "iconChar": "\uF135",
+      "backgroundColor": ""
+    },
+    "AMRAP": {
+      "id": "AMRAP",
+      "name": "AMRAP",
+      "iconChar": "\uF135",
+      "backgroundColor": ""
+    },
+    "EMOM": {
+      "id": "EMOM",
+      "name": "EMOM",
+      "iconChar": "\uF135",
+      "backgroundColor": ""
+    },
+    "TABATA": {
+      "id": "TABATA",
+      "name": "Tabata",
+      "iconChar": "\uF135",
+      "backgroundColor": ""
+    },
+    "PICKLEBALL": {
+      "id": "PICKLEBALL",
+      "name": "Pickleball",
+      "iconChar": "\uF156",
+      "backgroundColor": ""
+    },
+    "PADEL": {
+      "id": "PADEL",
+      "name": "Padel",
+      "iconChar": "\uF154",
+      "backgroundColor": ""
+    },
+    "INDOOR_WHEELCHAIR_WALK": {
+      "id": "INDOOR_WHEELCHAIR_WALK",
+      "name": "Indoor Wheelchair Walk",
+      "iconChar": "\uF140",
+      "backgroundColor": ""
+    },
+    "INDOOR_WHEELCHAIR_RUN": {
+      "id": "INDOOR_WHEELCHAIR_RUN",
+      "name": "Indoor Wheelchair Run",
+      "iconChar": "\uF13F",
+      "backgroundColor": ""
+    },
+    "INDOOR_HAND_CYCLING": {
+      "id": "INDOOR_HAND_CYCLING",
+      "name": "Indoor Hand Cycling",
+      "iconChar": "\uF13C",
+      "backgroundColor": ""
+    },
+    "SQUASH": {
+      "id": "SQUASH",
+      "name": "Squash",
+      "iconChar": "\uF16C",
+      "backgroundColor": ""
+    },
+    "BADMINTON": {
+      "id": "BADMINTON",
+      "name": "Badminton",
+      "iconChar": "\uF109",
+      "backgroundColor": ""
+    },
+    "RACQUETBALL": {
+      "id": "RACQUETBALL",
+      "name": "Racquetball",
+      "iconChar": "\uF15B",
+      "backgroundColor": ""
+    },
+    "TABLE_TENNIS": {
+      "id": "TABLE_TENNIS",
+      "name": "Table Tennis",
+      "iconChar": "\uF173",
+      "backgroundColor": ""
+    },
+    "OVERLAND": {
+      "id": "OVERLAND",
+      "name": "Overland",
+      "iconChar": "\uF14E",
+      "backgroundColor": ""
+    },
+    "FLY_CANOPY": {
+      "id": "FLY_CANOPY",
+      "name": "Fly Canopy",
+      "iconChar": "\uF130",
+      "backgroundColor": ""
+    },
+    "FLY_PARAGLIDE": {
+      "id": "FLY_PARAGLIDE",
+      "name": "Paraglide",
+      "iconChar": "\uF130",
+      "backgroundColor": ""
+    },
+    "FLY_PARAMOTOR": {
+      "id": "FLY_PARAMOTOR",
+      "name": "Paramotor",
+      "iconChar": "\uF130",
+      "backgroundColor": ""
+    },
+    "FLY_PRESSURIZED": {
+      "id": "FLY_PRESSURIZED",
+      "name": "Pressurized",
+      "iconChar": "\uF130",
+      "backgroundColor": ""
+    },
+    "FLY_NAVIGATE": {
+      "id": "FLY_NAVIGATE",
+      "name": "Fly Navigate",
+      "iconChar": "\uF130",
+      "backgroundColor": ""
+    },
+    "FLY_TIMER": {
+      "id": "FLY_TIMER",
+      "name": "Fly Timer",
+      "iconChar": "\uF130",
+      "backgroundColor": ""
+    },
+    "FLY_ALTIMETER": {
+      "id": "FLY_ALTIMETER",
+      "name": "Fly Altimeter",
+      "iconChar": "\uF130",
+      "backgroundColor": ""
+    },
+    "FLY_WX": {
+      "id": "FLY_WX",
+      "name": "Fly Weather",
+      "iconChar": "\uF130",
+      "backgroundColor": ""
+    },
+    "FLY_VFR": {
+      "id": "FLY_VFR",
+      "name": "VFR",
+      "iconChar": "\uF130",
+      "backgroundColor": ""
+    },
+    "FLY_IFR": {
+      "id": "FLY_IFR",
+      "name": "IFR",
+      "iconChar": "\uF130",
+      "backgroundColor": ""
+    },
+    "RUCKING": {
+      "id": "RUCKING",
+      "name": "Rucking",
+      "iconChar": "\uF160",
+      "backgroundColor": ""
+    },
+    "ALL": {
+      "id": "ALL",
+      "name": "All",
+      "iconChar": "\u2022",
+      "backgroundColor": ""
+    }
+  },
+  "flags": {
+    "IGNORED": {
+      "name": "Ignored",
+      "backgroundColor": "#E6E6E6"
+    },
+    "FAVORITE": {
+      "name": "Favorite",
+      "backgroundColor": "#FFD700"
+    }
+  }
+}

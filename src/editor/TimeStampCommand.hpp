@@ -1,7 +1,19 @@
 #pragma once
 #include "IEditCommand.hpp"
 
+#include <optional>
+#include <string>
+
 namespace darauble {
+
+struct TimeStampSetOptions {
+    std::string time;       // YYYY-MM-DD-HH:mm:ss
+    std::string file;
+    std::string newFile;
+};
+
+std::optional<TimeStampSetOptions> parseTimeStampSetArgs(int argc, char* argv[], std::string& error);
+
 
 class TimeStampCommand: public IEditCommand {
 public:

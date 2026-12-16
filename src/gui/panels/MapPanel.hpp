@@ -11,44 +11,14 @@
 #include <string>
 #include <memory>
 #include "../interfaces/IActivityPanel.hpp"
+#include "GPSTypes.hpp"
 
-// Forward declarations
-class MapnikRenderer;
-
-struct GPSPoint {
-    double latitude;
-    double longitude;
-    double altitude = 0.0;
-    uint32_t timestamp = 0;
-};
-
-struct BoundingBox {
-    double min_lat, max_lat;
-    double min_lon, max_lon;
-    
-    BoundingBox() : min_lat(90), max_lat(-90), min_lon(180), max_lon(-180) {}
-    
-    void extend(double lat, double lon) {
-        min_lat = std::min(min_lat, lat);
-        max_lat = std::max(max_lat, lat);
-        min_lon = std::min(min_lon, lon);
-        max_lon = std::max(max_lon, lon);
-    }
-    
-    bool isValid() const {
-        return min_lat <= max_lat && min_lon <= max_lon;
-    }
-    
-    void addPadding(double factor = 0.1) {
-        if (!isValid()) return;
-        double lat_padding = (max_lat - min_lat) * factor;
-        double lon_padding = (max_lon - min_lon) * factor;
-        min_lat -= lat_padding;
-        max_lat += lat_padding;
-        min_lon -= lon_padding;
-        max_lon += lon_padding;
-    }
-};
+#include <osmscout/db/Database.h>
+#include <osmscout/projection/MercatorProjection.h>
+#include <osmscoutmap/MapService.h>
+#include <osmscoutmap/StyleConfig.h>
+#include <osmscoutmap/MapParameter.h>
+#include <osmscoutmap/MapData.h>
 
 class MapPanel : public wxPanel, public IActivityPanel {
 public:
@@ -59,71 +29,82 @@ public:
     void OnTabActivated(const std::string& activityFilePath) override;
     void OnTabDeactivated() override;
 
-    // Main interface
+    // Main interface (matching MapPanel)
     void SetTrack(const std::vector<GPSPoint>& track, const std::string& activityName = "");
     void LoadTrack(const std::string& fitFilePath);
     void SetOSMFile(const std::string& pbf_path);
     void ClearMap();
-    
+
     // Navigation
     void ZoomToTrack();
     void ZoomIn();
     void ZoomOut();
     void ResetView();
-    
+
     // Status
     bool HasTrack() const { return !m_currentTrack.empty(); }
-    bool HasOSMData() const { return m_osmLoaded; }
-    
+    bool HasOSMData() const { return m_osmscoutLoaded; }
+    bool IsOSMScoutAvailable() const;
+
 private:
     // Event handlers
     void OnPaint(wxPaintEvent& event);
     void OnSize(wxSizeEvent& event);
     void OnMouseWheel(wxMouseEvent& event);
-    void OnMouseDown(wxMouseEvent& event);
-    void OnMouseMove(wxMouseEvent& event);
-    void OnMouseUp(wxMouseEvent& event);
+    void OnMouseLeftDown(wxMouseEvent& event);
+    void OnMouseLeftUp(wxMouseEvent& event);
+    void OnMouseMotion(wxMouseEvent& event);
     void OnRightClick(wxMouseEvent& event);
-    
+
     // Rendering
     void RenderMap();
-    void RenderTrackOnly();
-    void InvalidateCache();
-    BoundingBox CalculateTrackBounds() const;
+    void DrawTrackOnly();
+    void DrawTrackOverlay(wxMemoryDC& dc, const wxRect& rect);
 
-    // Map data conversion
-    bool CheckAndConvertPBFToSpatialite(const std::string& pbf_path);
-    std::string GenerateStylesheetForSpatialite(const std::string& sqlite_path);
-    
+    // OSM data handling
+    bool CheckAndConvertPBFToOsmScout(const std::string& pbf_path);
+    std::string GetOsmScoutDatabasePath(const std::string& pbf_path);
+    bool InitializeOsmScout(const std::string& db_path);
+    void LoadMapData();
+
     // Coordinate conversion
-    std::pair<double, double> ScreenToWorld(int screen_x, int screen_y) const;
-    std::pair<int, int> WorldToScreen(double world_x, double world_y) const;
-    
-    // Data members
+    wxPoint LatLonToScreen(double lat, double lon) const;
+    void ScreenToLatLon(int x, int y, double& lat, double& lon) const;
+
+    // UI helpers
+    void ShowContextMenu(const wxPoint& pos);
+    void UpdateStatusText();
+
+    // Member variables
     std::vector<GPSPoint> m_currentTrack;
     std::string m_activityName;
-    std::string m_osmFilePath;
-    bool m_osmLoaded;
-    
-    // Rendering components
-    std::unique_ptr<MapnikRenderer> m_renderer;
-    
-    // Display state
-    wxBitmap m_cachedBitmap;
-    bool m_cacheValid;
-    
-    // View state
-    double m_centerLat, m_centerLon;
-    double m_zoomLevel;
-    BoundingBox m_viewBounds;
-    
-    // Interaction state
-    bool m_dragging;
-    wxPoint m_lastMousePos;
+    std::string m_pbfPath;
+    std::string m_osmscoutDbPath;
 
-    // Rendering throttle
-    bool m_renderPending;
-    wxLongLong m_lastRenderTime;
+    // OSMScout objects
+    osmscout::DatabaseRef m_database;
+    osmscout::MapServiceRef m_mapService;
+    osmscout::StyleConfigRef m_styleConfig;
+    osmscout::MercatorProjection m_projection;
+    osmscout::MapParameter m_drawParameter;
+    osmscout::MapData m_mapData;
+
+    // Rendering state
+    wxBitmap m_cachedBitmap;
+    bool m_osmscoutLoaded;
+    bool m_needsRedraw;
+
+    // View state
+    BoundingBox m_trackBounds;
+    double m_centerLat;
+    double m_centerLon;
+    double m_magnification;  // OSMScout magnification level
+
+    // Mouse interaction
+    bool m_isDragging;
+    wxPoint m_dragStart;
+    double m_dragStartLat;
+    double m_dragStartLon;
 
     wxDECLARE_EVENT_TABLE();
 };

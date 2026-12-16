@@ -1,5 +1,6 @@
 #pragma once
 
+#include <string>
 #include <stdexcept>
 #include <unordered_map>
 
@@ -23,7 +24,7 @@ public:
 
     void insert(const K key, const V value) {
         if (forwardMap.contains(key) || reverseMap.contains(value)) {
-            throw std::invalid_argument("Duplicate key or value in BiMap");
+            throw std::invalid_argument("Duplicate key or value in BiMap: " + std::to_string(key) + ", " + value);
         }
         forwardMap[key] = value;
         reverseMap[value] = key;

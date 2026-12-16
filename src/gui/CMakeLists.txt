@@ -1,97 +1,110 @@
 if(OPT_BUILD_GUI AND wxWidgets_FOUND)
-    # Find Mapnik using mapnik-config
-    find_program(MAPNIK_CONFIG mapnik-config)
-    if(NOT MAPNIK_CONFIG)
-        message(FATAL_ERROR "mapnik-config not found. Please install libmapnik-dev")
-    endif()
+    # Check for libosmscout (required)
+    find_package(PkgConfig REQUIRED)
 
-    # Check for GDAL/OGR (for ogr2ogr runtime dependency)
-    find_program(OGR2OGR_EXECUTABLE ogr2ogr)
-    if(OGR2OGR_EXECUTABLE)
-        message(STATUS "ogr2ogr found at: ${OGR2OGR_EXECUTABLE}")
-        message(STATUS "PBF to Spatialite conversion will be available")
+    # Add /usr/local to pkg-config search path
+    set(ENV{PKG_CONFIG_PATH} "/usr/local/lib/pkgconfig:$ENV{PKG_CONFIG_PATH}")
+
+    pkg_check_modules(OSMSCOUT REQUIRED osmscout)
+    pkg_check_modules(OSMSCOUT_MAP REQUIRED osmscout_map)
+    pkg_check_modules(OSMSCOUT_MAP_CAIRO REQUIRED osmscout_map_cairo)
+
+    message(STATUS "libosmscout found - version ${OSMSCOUT_VERSION}")
+    message(STATUS "libosmscout includes: ${OSMSCOUT_INCLUDE_DIRS}")
+    message(STATUS "libosmscout libs: ${OSMSCOUT_LIBRARIES}")
+
+    # Find Import tool
+    find_program(OSMSCOUT_IMPORT Import)
+    if(OSMSCOUT_IMPORT)
+        message(STATUS "OSMScout Import tool found at: ${OSMSCOUT_IMPORT}")
     else()
-        message(WARNING "ogr2ogr not found. Install gdal-bin for PBF to Spatialite conversion support")
+        message(WARNING "OSMScout Import tool not found. PBF to .osmscout conversion will not be available")
     endif()
 
-    # Get Mapnik configuration
-    execute_process(COMMAND ${MAPNIK_CONFIG} --version OUTPUT_VARIABLE MAPNIK_VERSION OUTPUT_STRIP_TRAILING_WHITESPACE)
-    execute_process(COMMAND ${MAPNIK_CONFIG} --cflags OUTPUT_VARIABLE MAPNIK_CFLAGS OUTPUT_STRIP_TRAILING_WHITESPACE)
-    execute_process(COMMAND ${MAPNIK_CONFIG} --libs OUTPUT_VARIABLE MAPNIK_LIBS OUTPUT_STRIP_TRAILING_WHITESPACE)
-    execute_process(COMMAND ${MAPNIK_CONFIG} --ldflags OUTPUT_VARIABLE MAPNIK_LDFLAGS OUTPUT_STRIP_TRAILING_WHITESPACE)
-    execute_process(COMMAND ${MAPNIK_CONFIG} --includes OUTPUT_VARIABLE MAPNIK_INCLUDE_DIRS OUTPUT_STRIP_TRAILING_WHITESPACE)
-
-    message(STATUS "Mapnik found - version ${MAPNIK_VERSION}")
-    message(STATUS "Mapnik includes: ${MAPNIK_INCLUDE_DIRS}")
-    message(STATUS "Mapnik libs: ${MAPNIK_LIBS}")
-
-    # Parse include dirs (remove -I prefix)
-    string(REPLACE "-I" "" MAPNIK_INCLUDE_DIRS "${MAPNIK_INCLUDE_DIRS}")
-    separate_arguments(MAPNIK_INCLUDE_DIRS)
-
-    # GUI application executable
-    set(GUI_SOURCES
-        main.cpp
-        MainFrame.cpp
-        panels/ActivitiesPanel.cpp
-        panels/ActivityDetailsPanel.cpp
-        panels/FileTreePanel.cpp
-        panels/ProductEditorPanel.cpp
-        panels/TimestampEditorPanel.cpp
-        panels/GpxEditorPanel.cpp
-        panels/RawEditorPanel.cpp
-        panels/PointsPanel.cpp
-        panels/RenamePanel.cpp
-        panels/MapPanel.cpp
-        panels/MapRenderer.cpp
-        dialogs/ActivityDetailDialog.cpp
-        dialogs/SettingsDialog.cpp
-        models/ActivityDataModel.cpp
-        models/FileSystemModel.cpp
-        models/CoordinateModel.cpp
-        utils/GuiUtils.cpp
-        utils/SettingsManager.cpp
-        utils/MetadataCache.cpp
-        utils/DataDirectoryResolver.cpp
-        interfaces/IFileOperations.cpp
-    )
+    # GUI application executable - collect all .cpp files recursively
+    file(GLOB_RECURSE GUI_SOURCES "${CMAKE_CURRENT_SOURCE_DIR}/*.cpp")
 
     add_executable(garmin-disconnect ${GUI_SOURCES})
+
+    # Detect SIMD instruction sets and add compiler flags
+    include(CheckCXXSourceCompiles)
+
+    # Check for AVX512F and AVX512DQ support
+    set(CMAKE_REQUIRED_FLAGS "-mavx512f -mavx512dq")
+    check_cxx_source_compiles("
+        #include <immintrin.h>
+        int main() {
+            __m512 a = _mm512_setzero_ps();
+            __m512i b = _mm512_set1_epi32(0);
+            return 0;
+        }
+    " HAVE_AVX512)
+
+    # Check for ARM NEON support
+    set(CMAKE_REQUIRED_FLAGS "-mfpu=neon")
+    check_cxx_source_compiles("
+        #include <arm_neon.h>
+        int main() {
+            float32x4_t a = vdupq_n_f32(0.0f);
+            return 0;
+        }
+    " HAVE_NEON)
+
+    # Apply compiler flags based on detected features
+    if(HAVE_AVX512)
+        message(STATUS "AVX512F and AVX512DQ intrinsics supported - enabling optimizations")
+        target_compile_options(garmin-disconnect PRIVATE -mavx512f -mavx512dq)
+        target_compile_definitions(garmin-disconnect PRIVATE HAVE_AVX512)
+    elseif(HAVE_NEON)
+        message(STATUS "ARM NEON intrinsics supported - enabling optimizations")
+        target_compile_options(garmin-disconnect PRIVATE -mfpu=neon)
+        target_compile_definitions(garmin-disconnect PRIVATE HAVE_NEON)
+    else()
+        message(STATUS "No SIMD intrinsics detected - using scalar fallback")
+    endif()
 
     # Link with existing libraries
     target_link_libraries(garmin-disconnect
         ${wxWidgets_LIBRARIES}
+        connect
+        core
         editor
         parsers
+        writers
         metadata
         coordinates
         directory-scanner
         command-args
         rename-files
         points-visited
+        utils
         garmin-sdk-cpp
         pugixml
     )
+
+    # Get Cairo and Pango include directories
+    pkg_check_modules(CAIRO REQUIRED cairo)
+    pkg_check_modules(PANGOCAIRO REQUIRED pangocairo)
 
     # Include directories
     target_include_directories(garmin-disconnect PRIVATE
         ${CMAKE_CURRENT_SOURCE_DIR}
         ${CMAKE_SOURCE_DIR}/src
         ${wxWidgets_INCLUDE_DIRS}
-        ${MAPNIK_INCLUDE_DIRS}
+        ${OSMSCOUT_INCLUDE_DIRS}
+        ${OSMSCOUT_MAP_INCLUDE_DIRS}
+        ${OSMSCOUT_MAP_CAIRO_INCLUDE_DIRS}
+        ${CAIRO_INCLUDE_DIRS}
+        ${PANGOCAIRO_INCLUDE_DIRS}
     )
 
-    # Add compile definition for Mapnik
-    target_compile_definitions(garmin-disconnect PRIVATE HAVE_MAPNIK)
-
-    # Add Mapnik compile flags
-    target_compile_options(garmin-disconnect PRIVATE ${MAPNIK_CFLAGS})
-
-    # Link Mapnik libraries
-    separate_arguments(MAPNIK_LIBS)
-    separate_arguments(MAPNIK_LDFLAGS)
-    target_link_libraries(garmin-disconnect ${MAPNIK_LIBS})
-    target_link_options(garmin-disconnect PRIVATE ${MAPNIK_LDFLAGS})
+    # Link OSMScout libraries
+    target_link_libraries(garmin-disconnect
+        ${OSMSCOUT_LIBRARIES}
+        ${OSMSCOUT_MAP_LIBRARIES}
+        ${OSMSCOUT_MAP_CAIRO_LIBRARIES}
+        ${CAIRO_LIBRARIES}
+    )
 
     # Windows-specific settings
     if(WIN32)
@@ -116,7 +129,12 @@ if(OPT_BUILD_GUI AND wxWidgets_FOUND)
                 PATTERN "*.xml"
                 PATTERN "*.ini"
                 PATTERN "*.txt"
-                PATTERN "*.md")
+                PATTERN "*.md"
+                PATTERN "*.ttf"
+                PATTERN "*.oss"
+                PATTERN "*.png"
+                PATTERN "*.svg"
+                PATTERN "*.json")
         message(STATUS "Data files will be installed from ${DATA_DIR}")
     else()
         message(WARNING "Data directory not found at ${DATA_DIR}")

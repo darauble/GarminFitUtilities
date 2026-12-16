@@ -5,7 +5,7 @@
 #include <filesystem>
 #include <unordered_map>
 
-#include <fit_profile.hpp>
+#include <fit_profile_ext.hpp>
 
 namespace fs = std::filesystem;
 namespace darauble {
@@ -38,8 +38,9 @@ struct FitDefinitionMessage {
     uint8_t fieldCount;
     uint8_t devFieldCount;
     
-    uint32_t messageSize;
-   
+    uint32_t messageSize;      // Data size of one message of this kind (without the record header byte)
+    uint32_t byteSize;         // Size of the definition record itself in the file (header included)
+
     std::vector<FitFieldDefinition> fields;
 };
 
@@ -48,6 +49,7 @@ struct FitDataMessage {
     uint64_t definitionIndex; // An index in the vector of FitDefinitionMessage
     uint8_t localMessageType; // Local message type. NOTE: can be "reused"!
     uint8_t compressedTime; // Indication if compressed time (offset from full timestamp) is used (> 0).
+    uint32_t byteSize; // Size of the whole data record in the file (record header byte included)
 };
 
 class BinaryMapper {
@@ -82,6 +84,8 @@ protected:
     bool showRaw;
 public:
     BinaryMapper(const fs::path& filename, bool _showRaw = false);
+    // Work on an in-memory copy of a FIT file (e.g. to build a modified file without touching the disk).
+    BinaryMapper(const uint8_t* bytes, size_t size, bool _showRaw = false);
     ~BinaryMapper() = default;
 
     std::shared_ptr<uint8_t[]> data();

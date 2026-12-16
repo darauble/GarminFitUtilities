@@ -3,6 +3,7 @@
  */
 #include "command-args.hpp"
 #include <filesystem>
+#include <cstdio>
 
 namespace darauble {
 
@@ -26,91 +27,128 @@ namespace darauble {
         define('\0', "autostart", "Automatically start the SDR after loading");
 }*/
 
-int CommandArgsParser::parse(int argc, char* argv[]) {
-    for (int i = 1; i < argc; i++) {
+int CommandArgsParser::fail(const std::string& message) {
+    errorMessage = message;
+
+    if (printErrors) {
+        printf("%s\n", message.c_str());
+        showHelp();
+    }
+
+    return -1;
+}
+
+int CommandArgsParser::parse(int argc, char* argv[], int start) {
+    errorMessage.clear();
+    given.clear();
+    positionalArgs.clear();
+
+    bool onlyPositionals {false};
+
+    for (int i = start; i < argc; i++) {
         std::string arg = argv[i];
-        
-        // Check for long and short name arguments
-        if (!arg.rfind("--", 0)) {
-            arg = arg.substr(2);
+        std::string inlineValue;
+        bool hasInlineValue {false};
+
+        if (onlyPositionals) {
+            positionalArgs.push_back(arg);
+            continue;
         }
-        else if (!arg.rfind("-", 0)) {
+
+        // Check for long and short name arguments
+        if (arg == "--") {
+            onlyPositionals = true;
+            continue;
+        }
+        else if (!arg.rfind("--", 0)) {
+            arg = arg.substr(2);
+
+            size_t eq = arg.find('=');
+            if (eq != std::string::npos) {
+                inlineValue = arg.substr(eq + 1);
+                hasInlineValue = true;
+                arg = arg.substr(0, eq);
+            }
+        }
+        else if (!arg.rfind("-", 0) && arg.size() == 2) {
             if (aliases.find(arg[1]) == aliases.end()) {
-                printf("Unknown argument\n");
-                showHelp();
-                return -1;
+                return fail("Unknown argument: " + arg);
             }
             arg = aliases[arg[1]];
         }
+        else if (allowPositionals) {
+            positionalArgs.push_back(arg);
+            continue;
+        }
         else {
-            printf("Invalid argument\n");
-            showHelp();
-            return -1;
+            return fail("Invalid argument: " + arg);
         }
 
         // Make sure the argument exists
         if (args.find(arg) == args.end()) {
-            printf("Unknown argument\n");
-            showHelp();
-            return -1;
+            return fail("Unknown argument: --" + arg);
         }
 
         // Parse depending on type
         CLIArg& carg = args[arg];
-        
-        // If not void, make sure an argument is available and retrieve it
-        if (carg.type != CLI_ARG_TYPE_VOID && i + 1 >= argc) {
-            printf("Missing argument\n");
-            showHelp();
-            return -1;
-        }
+        given.insert(arg);
 
         // Parse void since arg won't be needed
         if (carg.type == CLI_ARG_TYPE_VOID) {
+            if (hasInlineValue) {
+                return fail("Argument --" + arg + " does not take a value");
+            }
             carg.bval = true;
             continue;
         }
 
+        // If not void, make sure an argument is available and retrieve it
+        if (!hasInlineValue) {
+            if (i + 1 >= argc) {
+                return fail("Missing value for argument --" + arg);
+            }
+            inlineValue = argv[++i];
+        }
+
+        std::string value = inlineValue;
+
         // Parse types that require parsing
-        arg = argv[++i];
         if (carg.type == CLI_ARG_TYPE_BOOL) {
             // Enforce lower case
-            for (int i = 0; i < arg.size(); i++) { arg[i] = std::tolower(arg[i]); }
+            for (size_t j = 0; j < value.size(); j++) { value[j] = std::tolower(value[j]); }
 
-            if (arg == "true" || arg == "on" || arg == "1") {
+            if (value == "true" || value == "on" || value == "1") {
                 carg.bval = true;
             }
-            else if (arg == "false" || arg == "off" || arg == "0") {
-                carg.bval = true;
+            else if (value == "false" || value == "off" || value == "0") {
+                carg.bval = false;
             }
             else {
-                printf("Invalid argument, expected bool (true, false, on, off, 1, 0)\n");
-                showHelp();
-                return -1;
+                return fail("Invalid value for --" + arg + ", expected bool (true, false, on, off, 1, 0)");
             }
         }
         else if (carg.type == CLI_ARG_TYPE_INT) {
             try {
-                carg.ival = std::stoi(arg);
+                size_t pos {0};
+                carg.ival = std::stoi(value, &pos);
+                if (pos != value.size()) { throw std::invalid_argument(value); }
             }
-            catch (std::exception e) {
-                printf("Invalid argument, failed to parse integer\n");
-                showHelp();
-                return -1;
+            catch (const std::exception&) {
+                return fail("Invalid value for --" + arg + ", failed to parse integer: " + value);
             }
         }
         else if (carg.type == CLI_ARG_TYPE_FLOAT) {
             try {
-                carg.fval = std::stod(arg);
+                size_t pos {0};
+                carg.fval = std::stod(value, &pos);
+                if (pos != value.size()) { throw std::invalid_argument(value); }
             }
-            catch (std::exception e) {
-                printf("Invalid argument, failed to parse float\n");
-                showHelp();
-                return -1;
+            catch (const std::exception&) {
+                return fail("Invalid value for --" + arg + ", failed to parse float: " + value);
             }
         }
         else if (carg.type == CLI_ARG_TYPE_STRING) {
-            carg.sval = arg;
+            carg.sval = value;
         }
     }
 

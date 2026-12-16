@@ -1,13 +1,8 @@
 #pragma once
 
-// Garmin FIT Utilities Version Information
-// This file is automatically updated by the build system
+// Garmin FIT Utilities version: generated from the top-level CMakeLists.txt.
+#include "garmin-version.hpp"
 
-#define GARMIN_FIT_UTILITIES_VERSION_MAJOR 1
-#define GARMIN_FIT_UTILITIES_VERSION_MINOR 0
-#define GARMIN_FIT_UTILITIES_VERSION_PATCH 0
-
-#define GARMIN_FIT_UTILITIES_VERSION_STRING "1.0.0"
 #define GARMIN_FIT_UTILITIES_BUILD_DATE __DATE__
 #define GARMIN_FIT_UTILITIES_BUILD_TIME __TIME__
 

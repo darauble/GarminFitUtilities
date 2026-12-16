@@ -1,4 +1,6 @@
+#include "FitArchive.hpp"
 #include "FileTreePanel.hpp"
+#include <ctime>
 #include <wx/dir.h>
 #include <wx/filename.h>
 #include <wx/datetime.h>
@@ -9,8 +11,8 @@
 #include "parsers/session-scanner.hpp"
 #include "parsers/binary-mapper.hpp"
 #include "utils/MetadataCache.hpp"
+#include "utils/ScanProgress.hpp"
 #include "models/ActivityData.hpp"
-#include <fit_date_time.hpp>
 
 // Import ID_TreeSelection constant
 enum { ID_TreeSelection = 2000 };
@@ -52,6 +54,7 @@ void FileTreePanel::CreateLayout() {
     m_timeGranularityChoice = new wxChoice(this, ID_TIME_GRANULARITY_CHOICE);
     m_timeGranularityChoice->Append("Year");
     m_timeGranularityChoice->Append("Month");
+    m_timeGranularityChoice->Append("Week");
     m_timeGranularityChoice->Append("Day");
     m_timeGranularityChoice->Append("Hour");
     m_timeGranularityChoice->SetSelection(1); // Default to Month
@@ -94,8 +97,13 @@ void FileTreePanel::OnViewModeChanged(wxCommandEvent& event) {
     // Enable/disable time granularity choice
     m_timeGranularityChoice->Enable(m_currentMode == VIEW_TIME);
     
-    // Rebuild tree based on new mode
-    RebuildTree();
+    // Rebuild tree based on new mode (Time mode reads the .meta of every file)
+    if (m_currentMode == VIEW_TIME && !m_currentDirectory.IsEmpty()) {
+        ScanProgress progress(this, m_currentDirectory, 1);
+        RebuildTree();
+    } else {
+        RebuildTree();
+    }
 }
 
 void FileTreePanel::OnTimeGranularityChanged(wxCommandEvent& event) {
@@ -121,7 +129,7 @@ void FileTreePanel::OnTreeItemSelected(wxTreeEvent& event) {
             // Build path by going up the tree (excluding root)
             while (current.IsOk() && current != m_treeCtrl->GetRootItem()) {
                 wxString itemText = m_treeCtrl->GetItemText(current);
-                if (!itemText.StartsWith("FIT Files:") && !itemText.EndsWith(".fit")) {
+                if (!itemText.StartsWith("FIT Files:") && !itemText.EndsWith(".fit") && !itemText.EndsWith(".fit.7z")) {
                     if (pathParts.IsEmpty()) {
                         pathParts = itemText;
                     } else {
@@ -145,20 +153,21 @@ void FileTreePanel::OnTreeItemSelected(wxTreeEvent& event) {
             // Build path from tree hierarchy (excluding root)
             while (current.IsOk() && current != m_treeCtrl->GetRootItem()) {
                 wxString itemText = m_treeCtrl->GetItemText(current);
-                if (!itemText.StartsWith("FIT Files:") && !itemText.EndsWith(".fit")) {
+                if (!itemText.StartsWith("FIT Files:") && !itemText.EndsWith(".fit") && !itemText.EndsWith(".fit.7z")) {
                     pathParts.insert(pathParts.begin(), itemText);
                 }
                 current = m_treeCtrl->GetItemParent(current);
             }
             
-            // Parse time hierarchy: Year -> Month -> Day -> Hour
+            // Parse time hierarchy: Year -> Month -> Week/Day -> Hour
             if (!pathParts.empty()) {
-                // Create time filter string: "YEAR,MONTH,DAY,HOUR"
+                // Create time filter string: "YEAR,MONTH,WEEK,DAY,HOUR"
                 wxString year = "";
                 wxString month = "";
+                wxString week = "";
                 wxString day = "";
                 wxString hour = "";
-                
+
                 if (pathParts.size() >= 1) {
                     year = pathParts[0]; // e.g., "2025"
                 }
@@ -170,7 +179,15 @@ void FileTreePanel::OnTreeItemSelected(wxTreeEvent& event) {
                     }
                 }
                 if (pathParts.size() >= 3) {
-                    day = pathParts[2]; // e.g., "15"
+                    wxString thirdLevel = pathParts[2];
+                    // Check if it's a week (starts with 'W') or a day
+                    if (thirdLevel.StartsWith("W")) {
+                        // Week format: "W05"
+                        week = thirdLevel.Mid(1); // Extract "05" from "W05"
+                    } else {
+                        // Day format: "15"
+                        day = thirdLevel;
+                    }
                 }
                 if (pathParts.size() >= 4) {
                     // Extract hour from "14:00" format
@@ -179,9 +196,9 @@ void FileTreePanel::OnTreeItemSelected(wxTreeEvent& event) {
                         hour = hourStr.BeforeFirst(':'); // e.g., "14"
                     }
                 }
-                
-                // Create time filter format: "TIME:YEAR,MONTH,DAY,HOUR"
-                timeFilterData = wxString::Format("TIME:%s,%s,%s,%s", year, month, day, hour);
+
+                // Create time filter format: "TIME:YEAR,MONTH,WEEK,DAY,HOUR"
+                timeFilterData = wxString::Format("TIME:%s,%s,%s,%s,%s", year, month, week, day, hour);
             }
             
             m_selectedPath = timeFilterData.IsEmpty() ? m_currentDirectory : timeFilterData;
@@ -375,33 +392,115 @@ void FileTreePanel::OnContextOpenFolder(wxCommandEvent& event) {
 }
 
 
+int FileTreePanel::GetISOWeekNumber(const wxDateTime& date) {
+    // ISO 8601 week number calculation
+    // Note: This can return week 1-53, where week 1 is the first week containing a Thursday
+    return date.GetWeekOfYear(wxDateTime::Monday_First);
+}
+
+wxString FileTreePanel::GetISOWeekYear(const wxDateTime& date) {
+    // Get the ISO week-year (can differ from calendar year)
+    // ISO week 1 is the first week containing a Thursday
+    // So late December dates might belong to next year's week 1
+    // And early January dates might belong to previous year's week 52/53
+
+    int weekNum = GetISOWeekNumber(date);
+    int calendarYear = date.GetYear();
+    wxDateTime::Month month = date.GetMonth();
+
+    // If we're in December with week 1, it belongs to next year
+    if (month == wxDateTime::Dec && weekNum == 1) {
+        return wxString::Format("%d", calendarYear + 1);
+    }
+    // If we're in January with week 52 or 53, it belongs to previous year
+    else if (month == wxDateTime::Jan && weekNum >= 52) {
+        return wxString::Format("%d", calendarYear - 1);
+    }
+    // Otherwise, week-year matches calendar year
+    else {
+        return wxString::Format("%d", calendarYear);
+    }
+}
+
+wxString FileTreePanel::GetWeekOwnerMonth(const wxDateTime& weekDate) {
+    // Get the Monday of the week containing this date
+    wxDateTime monday = weekDate;
+    int dayOfWeek = weekDate.GetWeekDay();
+
+    // Adjust to Monday (wxDateTime::Sun = 0, Mon = 1, ..., Sat = 6)
+    if (dayOfWeek == wxDateTime::Sun) {
+        monday.Subtract(wxDateSpan::Days(6));
+    } else if (dayOfWeek != wxDateTime::Mon) {
+        monday.Subtract(wxDateSpan::Days(dayOfWeek - wxDateTime::Mon));
+    }
+
+    // Get Sunday of the week (Monday + 6 days)
+    wxDateTime sunday = monday;
+    sunday.Add(wxDateSpan::Days(6));
+
+    int mondayMonth = monday.GetMonth();
+    int sundayMonth = sunday.GetMonth();
+
+    // Check if week crosses month boundary
+    if (mondayMonth == sundayMonth) {
+        // Week stays within one month - belongs to that month
+        return wxString::Format("%02d - %s", mondayMonth + 1,
+                              wxDateTime::GetMonthName((wxDateTime::Month)mondayMonth));
+    }
+
+    // Week crosses month boundary - apply Mon-Thu/Fri-Sun rule
+    // Check what day of the week the Sunday's month started on
+    wxDateTime sundayMonthStart(1, (wxDateTime::Month)sundayMonth, sunday.GetYear());
+    wxDateTime::WeekDay firstDayOfWeek = sundayMonthStart.GetWeekDay();
+
+    wxDateTime ownerMonth;
+    if (firstDayOfWeek == wxDateTime::Mon ||
+        firstDayOfWeek == wxDateTime::Tue ||
+        firstDayOfWeek == wxDateTime::Wed ||
+        firstDayOfWeek == wxDateTime::Thu) {
+        // Month starts Mon-Thu: week belongs to the new month (Sunday's month)
+        ownerMonth = sunday;
+    } else {
+        // Month starts Fri-Sun: week belongs to previous month (Monday's month)
+        ownerMonth = monday;
+    }
+
+    return wxString::Format("%02d - %s", ownerMonth.GetMonth() + 1,
+                          ownerMonth.GetMonthName(ownerMonth.GetMonth()));
+}
+
 void FileTreePanel::BuildTimeHierarchy(wxTreeItemId root) {
     if (m_currentDirectory.IsEmpty()) return;
-    
-    // Map to organize files by time hierarchy
+
+    // Map to organize files by time hierarchy (4 levels: Year, Month, Day/Week, Hour)
     std::map<wxString, std::map<wxString, std::map<wxString, std::map<wxString, std::vector<wxString>>>>> timeTree;
-    
+
     // Get granularity level
-    int granularity = m_timeGranularityChoice->GetSelection(); // 0=Year, 1=Month, 2=Day, 3=Hour
-    
+    int granularity = m_timeGranularityChoice->GetSelection(); // 0=Year, 1=Month, 2=Week, 3=Day, 4=Hour
+
     // Scan directory recursively for FIT files
     ScanDirectoryForTimeHierarchy(m_currentDirectory, "", timeTree, granularity);
-    
+
     // Build tree from organized data
     for (const auto& yearEntry : timeTree) {
         wxTreeItemId yearNode = m_treeCtrl->AppendItem(root, yearEntry.first);
-        
+
         if (granularity > 0) { // Month level
             for (const auto& monthEntry : yearEntry.second) {
                 wxTreeItemId monthNode = m_treeCtrl->AppendItem(yearNode, monthEntry.first);
-                
-                if (granularity > 1) { // Day level
+
+                if (granularity == 2) { // Week level
+                    for (const auto& weekEntry : monthEntry.second) {
+                        if (!weekEntry.second.empty()) {
+                            m_treeCtrl->AppendItem(monthNode, weekEntry.first);
+                        }
+                    }
+                } else if (granularity > 2) { // Day level and beyond
                     for (const auto& dayEntry : monthEntry.second) {
                         wxTreeItemId dayNode = m_treeCtrl->AppendItem(monthNode, dayEntry.first);
-                        
-                        if (granularity > 2) { // Hour level
+
+                        if (granularity > 3) { // Hour level
                             for (const auto& hourEntry : dayEntry.second) {
-                                // Only add hour nodes if they contain files
                                 if (!hourEntry.second.empty()) {
                                     m_treeCtrl->AppendItem(dayNode, hourEntry.first);
                                 }
@@ -411,7 +510,7 @@ void FileTreePanel::BuildTimeHierarchy(wxTreeItemId root) {
                 }
             }
         }
-        
+
         // Expand year nodes for better visibility when granularity > 0
         if (granularity > 0) {
             m_treeCtrl->Expand(yearNode);
@@ -452,18 +551,23 @@ void FileTreePanel::ScanDirectoryForTimeHierarchy(const wxString& path, const wx
     
     wxString filename;
     
-    // Scan for FIT files
-    bool cont = dir.GetFirst(&filename, "*.fit", wxDIR_FILES);
+    // Scan for FIT files (*.fit and compressed *.fit.7z)
+    bool cont = dir.GetFirst(&filename, wxEmptyString, wxDIR_FILES);
     while (cont) {
+        if (!darauble::core::IsFitPath(std::string(filename.utf8_str()))) {
+            cont = dir.GetNext(&filename);
+            continue;
+        }
+        ScanProgress::Step(filename);
         wxString fullPath = path + wxFileName::GetPathSeparator() + filename;
         wxString displayPath = relativePath.IsEmpty() ? filename : 
                               relativePath + wxFileName::GetPathSeparator() + filename;
         
         // Try to load timestamp from cache first
-        uint32_t timestamp = 0;
+        time_t timestamp = 0;
         bool loadedFromCache = false;
 
-        if (MetadataCache::IsCacheValid(fullPath)) {
+        if (MetadataCache::IsCacheValid(fullPath, /*stampCompressed=*/true)) {
             ActivityDisplayData cachedData;
             if (MetadataCache::LoadFromCache(fullPath, cachedData)) {
                 timestamp = cachedData.timestamp;
@@ -492,17 +596,26 @@ void FileTreePanel::ScanDirectoryForTimeHierarchy(const wxString& path, const wx
                     displayData.filePath = displayPath;
 
                     if (timestamp > 0) {
-                        fit::DateTime fitDateTime(timestamp);
-                        wxDateTime activityTime(fitDateTime.GetTimeT());
+                        wxDateTime activityTime(timestamp);
                         displayData.date = activityTime.Format("%Y-%m-%d %H:%M");
                     }
 
                     displayData.name = wxString::FromUTF8(activityData.activityName);
-                    displayData.sport = wxString::FromUTF8(activityData.getPrimarySportName());
-                    displayData.duration = wxString::FromUTF8(aggregated.getFormattedDuration());
+                    displayData.sportName = wxString::FromUTF8(activityData.getPrimarySportName());
+                    displayData.sport = activityData.primarySport;
+                    displayData.subSport = activityData.primarySubSport;
+                    displayData.duration = wxString::FromUTF8(aggregated.getFormattedTimerTime());
                     displayData.distance = wxString::FromUTF8(aggregated.getFormattedDistance(activityData.primarySport, activityData.primarySubSport));
                     displayData.speedPace = wxString::FromUTF8(aggregated.getFormattedSpeed(activityData.primarySport, activityData.primarySubSport));
                     displayData.heartRate = wxString::FromUTF8(aggregated.getFormattedHeartRate());
+                    displayData.impactLoad = wxString::FromUTF8(aggregated.getFormattedImpactLoad());
+
+                    // Format MET (show 1 decimal place, or "--" if not available)
+                    if (aggregated.met > 0.0f) {
+                        displayData.met = wxString::Format("%.1f", aggregated.met);
+                    } else {
+                        displayData.met = "--";
+                    }
 
                     // Save to cache
                     MetadataCache::SaveToCache(fullPath, displayData, false);
@@ -516,8 +629,7 @@ void FileTreePanel::ScanDirectoryForTimeHierarchy(const wxString& path, const wx
         if (timestamp > 0) {
             try {
                 // Convert FIT timestamp to UNIX timestamp using FIT SDK
-                fit::DateTime fitDateTime(timestamp);
-                wxDateTime activityTime(fitDateTime.GetTimeT());
+                wxDateTime activityTime(timestamp);
 
                 // Build hierarchy keys
                 wxString year = wxString::Format("%d", activityTime.GetYear());
@@ -526,8 +638,22 @@ void FileTreePanel::ScanDirectoryForTimeHierarchy(const wxString& path, const wx
                 wxString day = wxString::Format("%02d", activityTime.GetDay());
                 wxString hour = wxString::Format("%02d:00", activityTime.GetHour());
 
-                // Add to time tree
-                timeTree[year][month][day][hour].push_back(displayPath);
+                // Add to time tree based on granularity
+                if (granularity == 2) {
+                    // Week view: Year → Month → Week → (empty level for files)
+                    // Special handling: files are assigned by WEEK, not by calendar month
+                    wxString isoWeekYear = GetISOWeekYear(activityTime);
+                    int weekNum = GetISOWeekNumber(activityTime);
+                    wxString weekDisplay = wxString::Format("W%02d", weekNum);
+                    wxString monthOwner = GetWeekOwnerMonth(activityTime);
+
+                    // Key insight: Assign file to the week's owner month, NOT the file's calendar month
+                    // This ensures all files in a week appear together, even if they span month boundaries
+                    timeTree[isoWeekYear][monthOwner][weekDisplay][""].push_back(displayPath);
+                } else {
+                    // Day/Hour view: Year → Month → Day → Hour
+                    timeTree[year][month][day][hour].push_back(displayPath);
+                }
             } catch (const std::exception& e) {
                 // Fallback to Unknown
                 timeTree["Unknown"]["Unknown"]["Unknown"]["Unknown"].push_back(displayPath);

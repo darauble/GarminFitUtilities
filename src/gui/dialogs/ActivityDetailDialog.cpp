@@ -1,7 +1,7 @@
 #include "ActivityDetailDialog.hpp"
 
 ActivityDetailDialog::ActivityDetailDialog(wxWindow* parent)
-    : wxDialog(parent, wxID_ANY, "Activity Details", wxDefaultPosition, wxSize(600, 400)) {
+    : wxDialog(parent, wxID_ANY, "Activity Details", wxDefaultPosition, FromDIP(wxSize(600, 400))) {
     CreateLayout();
 }
 

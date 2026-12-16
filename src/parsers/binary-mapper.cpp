@@ -1,4 +1,6 @@
 #include "binary-mapper.hpp"
+#include "../utils/time-utils.hpp"
+#include "FitArchive.hpp"
 
 #include <iostream>
 #include <iomanip>
@@ -11,27 +13,22 @@
 namespace darauble {
 
 BinaryMapper::BinaryMapper(const fs::path& filename, bool _showRaw) :
-    binarySize {0}, parsed {false}, showRaw {_showRaw}
+    binarySize {0}, headerParsed {false}, dataParsed {false}, parsed {false}, showRaw {_showRaw}
 {
-    std::ifstream file(filename, std::ios::binary | std::ios::ate);
-    if (!file) {
-        throw std::runtime_error("Error: Cannot open file " + filename.string());
-    }
-
-    binarySize = file.tellg();  // Get file size
-    file.seekg(0, std::ios::beg); // Move back to beginning
-
-    // Allocate memory using shared_ptr with a custom deleter
+    // Plain .fit or compressed .fit.7z (decompressed into memory).
+    std::vector<uint8_t> bytes = core::ReadFitBytes(filename);
+    binarySize = bytes.size();
     binaryData.reset(new uint8_t[binarySize], std::default_delete<uint8_t[]>());
-
-    // Read file contents into the allocated buffer
-    file.read(reinterpret_cast<char*>(binaryData.get()), binarySize);
-    
-    if (!file) {
-        throw std::runtime_error("Error: Failed to read file " + filename.string());
+    if (binarySize > 0) {
+        std::memcpy(binaryData.get(), bytes.data(), binarySize);
     }
+}
 
-    file.close();
+BinaryMapper::BinaryMapper(const uint8_t* bytes, size_t size, bool _showRaw) :
+    binarySize {size}, headerParsed {false}, dataParsed {false}, parsed {false}, showRaw {_showRaw}
+{
+    binaryData.reset(new uint8_t[binarySize], std::default_delete<uint8_t[]>());
+    std::memcpy(binaryData.get(), bytes, binarySize);
 }
 
 std::shared_ptr<uint8_t[]> BinaryMapper::data()  {
@@ -88,6 +85,7 @@ void BinaryMapper::parseData() {
             d.globalMessageNumber = readU16(offset, d.architecture);
             d.localMessageNumber = recordHeader & NORMAL_LOCAL_MASK;
             d.fieldCount = read(offset);
+            d.devFieldCount = 0;
             d.messageSize = 0;
 
             if (showRaw) {
@@ -149,10 +147,11 @@ void BinaryMapper::parseData() {
                     f.developer = true;
                     uint8_t short_base = f.baseType & FIELD_BASE_MASK;
                     
+                    // Developer fields follow the normal ones: continue from the last field.
                     f.offset = 1;
-    
-                    if (i > 0) {
-                        f.offset += d.fields[i - 1].size;
+
+                    if (!d.fields.empty()) {
+                        f.offset = d.fields.back().offset + d.fields.back().size;
                     }
 
                     if (showRaw) {
@@ -173,6 +172,8 @@ void BinaryMapper::parseData() {
                 std::cout << " +----------------------------------------------+" << std::endl;
                 std::cout << " Total message size: " << +d.messageSize << " bytes" << std::endl << std::endl;
             }
+
+            d.byteSize = static_cast<uint32_t>(offset - recordOffset);
 
             fitDefinitions.push_back(d);
 
@@ -205,7 +206,7 @@ void BinaryMapper::parseData() {
 
             bool found = false;
             
-            for (auto i = fitDefinitions.size() - 1; i >= 0; i--) {
+            for (size_t i = fitDefinitions.size(); i-- > 0; ) {
                 if (fitDefinitions[i].localMessageNumber == m.localMessageType) {
                     m.definitionIndex = i;
                     found = true;
@@ -236,6 +237,8 @@ void BinaryMapper::parseData() {
             }
 
             offset += d.messageSize;
+
+            m.byteSize = static_cast<uint32_t>(offset - recordOffset);
 
             fitDataMessages.push_back(m);
 
@@ -319,7 +322,7 @@ void BinaryMapper::parse() {
 
 const fit::Profile::FIELD *BinaryMapper::getField(const FitDefinitionMessage& d, FitFieldDefinition &f) {
     if (!f.developer) {
-        return fit::Profile::GetField(d.globalMessageNumber, f.fieldNumber);
+        return metadata::Profile::GetField(d.globalMessageNumber, f.fieldNumber);
     } else {
         if (devFieldMeta.contains(d.globalMessageNumber)) {
             if (devFieldMeta[d.globalMessageNumber].contains(f.fieldNumber)) {
@@ -374,12 +377,14 @@ uint32_t BinaryMapper::readU32(uint64_t &offset, uint8_t architecture) {
     uint32_t value = 0;
     
     if (architecture == 0) {
-        value = (binaryData[offset + 3] << 24) | (binaryData[offset + 2] << 16) | (binaryData[offset + 1] << 8) | binaryData[offset];
+        value = (static_cast<uint32_t>(binaryData[offset + 3]) << 24) | (static_cast<uint32_t>(binaryData[offset + 2]) << 16)
+            | (static_cast<uint32_t>(binaryData[offset + 1]) << 8) | binaryData[offset];
     } else {
-        value = (binaryData[offset] << 24) | (binaryData[offset + 1] << 16) | (binaryData[offset + 2] << 8) | binaryData[offset + 3];
+        value = (static_cast<uint32_t>(binaryData[offset]) << 24) | (static_cast<uint32_t>(binaryData[offset + 1]) << 16)
+            | (static_cast<uint32_t>(binaryData[offset + 2]) << 8) | binaryData[offset + 3];
     }
 
-    offset += 2;
+    offset += 4;
     return value;
 }
 
@@ -394,18 +399,13 @@ int64_t BinaryMapper::readS64(uint64_t &offset, uint8_t architecture) {
 
 uint64_t BinaryMapper::readU64(uint64_t &offset, uint8_t architecture) {
     uint64_t value = 0;
-    
-    if (architecture == 0) {
-        value = 
-            ((uint64_t)binaryData[offset + 7] << 56) | ((uint64_t)binaryData[offset + 6] << 48) | ((uint64_t)binaryData[offset + 5] << 40) | ((uint64_t)binaryData[offset + 4] << 32)
-            | (binaryData[offset + 3] << 24) | (binaryData[offset + 2] << 16) | (binaryData[offset + 1] << 8) | binaryData[offset];
-    } else {
-        value = 
-        ((uint64_t)binaryData[offset] << 56) | ((uint64_t)binaryData[offset + 1] << 48) | ((uint64_t)binaryData[offset + 2] << 40) | ((uint64_t)binaryData[offset + 3] << 32)
-        | (binaryData[offset + 4] << 24) | (binaryData[offset + 5] << 16) | (binaryData[offset + 6] << 8) | binaryData[offset + 7];
+
+    for (int i = 0; i < 8; i++) {
+        uint64_t byte = binaryData[offset + (architecture == 0 ? 7 - i : i)];
+        value = (value << 8) | byte;
     }
 
-    offset += 2;
+    offset += 8;
     return value;
 }
 
@@ -448,7 +448,7 @@ std::string BinaryMapper::readString(uint64_t &offset, uint8_t length) {
 
 std::string BinaryMapper::readDateTime(uint64_t &offset, uint8_t architecture) {
     int64_t garminTs = readU32(offset, architecture);
-    std::time_t unixTs {garminTs + 631065600};
+    std::time_t unixTs = time_utils::garminToUnix(garminTs);
     std::tm stdTs = *std::localtime(&unixTs);
 
     std::ostringstream oss;
@@ -539,14 +539,8 @@ void BinaryMapper::writeCRC() {
 }
 
 void BinaryMapper::save(const fs::path& filename) {
-    std::ofstream outFile(filename.string(), std::ios::binary);
-    
-    if (!outFile) {
-        throw std::runtime_error("BinaryMapper error: cannot open file for writing");
-    }
-
-    outFile.write(reinterpret_cast<const char*>(binaryData.get()), binarySize);
-    outFile.close();
+    // A ".fit.7z" name writes a compressed file.
+    core::WriteFitBytes(filename, binaryData.get(), binarySize);
 }
 
 } // namespace darauble
